@@ -818,6 +818,66 @@ html,body{background:
 @keyframes develop{0%{opacity:0;filter:brightness(3) saturate(0) blur(2px);transform:translateY(10px) rotate(-3deg)}40%{opacity:1;filter:brightness(1.8) saturate(.3) blur(1px)}100%{filter:none;transform:none}}
 .ev-anim .cmp-bar,.ev-anim .doc-cap,.ev-anim .lab-box,.ev-anim .lab-btn{animation:lineIn .4s 1.9s ease-out both}
 .ev-done .tw-ln,.ev-done .tw-row{animation:none}
+/* ---------- Новини: телетайп, дзвінок, записка ---------- */
+.nw .modal{animation:none;background:transparent;border:0;box-shadow:none}
+.nw .modal-h h2{text-shadow:0 0 18px rgba(232,161,58,.3)}
+.ttype{position:relative;background:#f2eddf;color:#1d1a15;font-family:var(--f-type);padding:16px 20px 18px;margin-bottom:14px;box-shadow:0 18px 40px rgba(0,0,0,.6);
+  -webkit-mask:radial-gradient(circle 5px at 50% 0,#0000 98%,#000) top/14px 51% repeat-x,radial-gradient(circle 5px at 50% 100%,#0000 98%,#000) bottom/14px 51% repeat-x;
+          mask:radial-gradient(circle 5px at 50% 0,#0000 98%,#000) top/14px 51% repeat-x,radial-gradient(circle 5px at 50% 100%,#0000 98%,#000) bottom/14px 51% repeat-x;
+  animation:ttFeed .9s calc(var(--i)*.5s) steps(12) both}
+@keyframes ttFeed{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.tt-h{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;letter-spacing:.12em;border-bottom:1px dashed #9a8f78;padding-bottom:6px;margin-bottom:8px;color:#5a503f}
+.ttype b{display:block;font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.ttype p{margin:0;font-size:14.5px;line-height:1.6;text-shadow:0 0 .5px rgba(0,0,0,.5)}
+.tt-stamp{position:absolute;right:14px;bottom:10px;font-style:normal;border:3px solid rgba(170,30,30,.8);color:rgba(170,30,30,.85);font:700 14px var(--f-display);letter-spacing:.14em;text-transform:uppercase;padding:2px 10px;transform:rotate(-8deg);
+  animation:stampDoc .35s calc(1s + var(--i)*.5s) cubic-bezier(.3,1.7,.5,1) both;--r:-8deg}
+.call{display:grid;grid-template-columns:70px 1fr;gap:16px;align-items:center;margin-bottom:12px;animation:lineIn .4s calc(var(--i)*.4s) both}
+.call-ph{position:relative;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;color:#1a1206;background:var(--amber);box-shadow:0 0 24px rgba(232,161,58,.6);animation:buzz2 .14s linear 8}
+@keyframes buzz2{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+.call-ph i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--amber);animation:ringW 1.3s ease-out 2}
+.call-ph i+i{animation-delay:.4s}
+.call-bub{position:relative;background:var(--panel-2);border:1px solid var(--amber-dim);border-radius:14px;padding:12px 16px;animation:bubIn .5s 1.1s cubic-bezier(.2,.9,.3,1.2) both}
+.call-bub::before{content:"";position:absolute;left:-8px;top:24px;width:14px;height:14px;background:var(--panel-2);border-left:1px solid var(--amber-dim);border-bottom:1px solid var(--amber-dim);transform:rotate(45deg)}
+.call-bub small{color:var(--amber);font:600 11px var(--f-display);letter-spacing:.14em;text-transform:uppercase}
+.call-bub p{margin:4px 0 0;font-style:italic}
+@keyframes bubIn{from{opacity:0;transform:scale(.6) translateX(-20px)}}
+.note-pad{position:relative;background:#fbf6dc;color:#23324d;padding:26px 22px 18px 22px;margin-bottom:14px;box-shadow:0 16px 36px rgba(0,0,0,.6);transform:rotate(-1.5deg);
+  background-image:repeating-linear-gradient(180deg,transparent 0 29px,rgba(80,120,200,.25) 29px 30px);background-position:0 18px;
+  animation:noteIn .8s calc(var(--i)*.4s) cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes noteIn{from{opacity:0;transform:translateY(-60vh) rotate(18deg)}70%{transform:translateY(8px) rotate(-3deg)}to{opacity:1;transform:rotate(-1.5deg)}}
+.np-holes{position:absolute;left:0;right:0;top:6px;height:10px;background:radial-gradient(circle 4px,#1b1712 98%,#0000) 0 0/26px 10px repeat-x}
+.note-pad b{display:block;font:600 15px var(--f-display);text-transform:uppercase;letter-spacing:.06em;color:#3a2a14}
+.note-pad p{font:500 23px/30px var(--f-hand);margin:4px 0 0}
+.np-sign{display:block;text-align:right;font:500 22px var(--f-hand)}
+.clip-i{position:absolute;right:26px;top:-12px;width:16px;height:44px;border:3px solid #9aa3ab;border-radius:9px;border-bottom-color:transparent;transform:rotate(10deg)}
+/* ---------- Ролі: картки роздаються й перевертаються ---------- */
+.role-deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;perspective:1200px}
+.role-card{height:230px;animation:deal .55s calc(.3s + var(--i)*.32s) cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes deal{from{opacity:0;transform:translate(-40vw,30vh) rotate(-30deg) scale(.6)}}
+.rc-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:flip .6s calc(.9s + var(--i)*.32s) ease-in-out both}
+@keyframes flip{from{transform:rotateY(180deg)}to{transform:rotateY(0)}}
+.rc-back,.rc-front{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.rc-back{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#7a1f1a 0 10px,#6a1914 10px 20px);border:6px solid #f0e6d0;display:grid;place-items:center;align-content:center;gap:6px;font:600 56px var(--f-display);color:#f0e6d0;text-align:center}
+.rc-back small{font:600 10px var(--f-display);letter-spacing:.2em;text-transform:uppercase}
+.rc-front{background:linear-gradient(180deg,#f3ecda,#e6dbc0);color:var(--paper-ink);padding:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;box-shadow:0 16px 30px rgba(0,0,0,.5)}
+.rc-front b{font:600 18px var(--f-display)}
+.rc-front p{margin:0;font-size:13.5px;line-height:1.45}
+.rc-ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#1b1712;color:var(--amber);font-size:22px}
+.roles-anim .role-chip.big{animation:none}
+/* ---------- Психолог, лабораторія, знахідка ---------- */
+.verdict-chip.psy-stamp{animation:psyStamp .45s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes psyStamp{from{opacity:0;transform:scale(2.8) rotate(-12deg);filter:blur(2px)}to{opacity:1;transform:scale(1) rotate(-2deg)}}
+.lab-scr{display:none}
+.lab-box.scan{position:relative;overflow:hidden}
+.lab-box.scan .lab-scr{display:block;position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(127,209,209,.06) 0 2px,transparent 2px 4px);animation:fxOut .5s 2.3s forwards}
+.lab-beam{position:absolute;left:0;right:0;height:26px;background:linear-gradient(180deg,transparent,rgba(127,209,209,.65),transparent);box-shadow:0 0 22px rgba(127,209,209,.8);animation:beam 1.1s ease-in-out 2}
+@keyframes beam{from{top:-26px}to{top:100%}}
+.lab-box.scan p{animation:lineIn .5s 2.2s both}
+.fly-ev{position:fixed;z-index:95;pointer-events:none;background:linear-gradient(180deg,#f3ecda,#e3d7bc);color:var(--paper-ink);font:13px var(--f-type);padding:8px 12px 8px 30px;box-shadow:0 12px 30px rgba(0,0,0,.6);white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.fly-ev i{position:absolute;left:9px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7a,#c0281c 55%,#6a0f08)}
+.tab .n.bump{animation:bump .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes bump{30%{transform:scale(1.9);background:var(--amber);color:#1a1206;box-shadow:0 0 14px var(--amber)}}
+@media (prefers-reduced-motion:reduce){.ttype,.tt-stamp,.call,.call-ph,.call-bub,.note-pad,.role-card,.rc-in,.psy-stamp,.lab-beam,.lab-box.scan p{animation:none!important}}
 /* ---------- Фото-докази ---------- */
 .sheet .fr.has-img,.photo .img.has-img{border:0;cursor:zoom-in;background:#111 center/cover no-repeat;color:transparent;padding:0;filter:sepia(.15) contrast(1.05)}
 .sheet .fr.has-img{aspect-ratio:3/2}
@@ -1520,7 +1580,9 @@ function give(list){
   (list||[]).forEach(f=>{
     if(!has(f)){ S.have.push(f); if(EV[f]){ toast('Новий доказ: '+EV[f].title);
       // для журналу поїздок: на якій зупинці знайдено
-      if(S.stage==='game'){ S.found = S.found||[]; S.found.push({e:f, s:(S.tripLog||[]).length, l:S.cur, t:clock().time}); } } }
+      if(S.stage==='game'){ S.found = S.found||[]; S.found.push({e:f, s:(S.tripLog||[]).length, l:S.cur, t:clock().time}); }
+      // доказ із відповіді на допит «летить» від сповіщення у вкладку (огляд місця летить після закриття вікна)
+      if(JUST.found!==f) setTimeout(()=>{ if(!$('#modal-root').innerHTML){ const tt = $('#toast'); flyToEvidence(f, tt && !tt.hidden ? tt.getBoundingClientRect() : null); } }, 700); } }
   });
 }
 const evCount = () => S.have.filter(f=>EV[f]).length;
@@ -1625,11 +1687,33 @@ function render(){
   fitLabels();
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitLabels);
   if(S.stage==='intro' && !document.querySelector('.intro-rain')) app.insertAdjacentHTML('afterbegin','<div class="intro-rain" aria-hidden="true"></div>');
-  typeAnswer();
+  typeAnswer(); justEffects();
   if(S.tab==='evidence' && S.stage==='game'){ drawStrings(); setTimeout(drawStrings, 320); } // вдруге — після анімації появи вкладки
   save();
 }
 let LAST_TAB = null; // анімуємо вміст лише при зміні вкладки, а не на кожен рендер
+// Що щойно сталося на цьому пристрої — для одноразових анімацій (печатка Психолога, лабораторія, знахідка)
+const JUST = {psy:null, lab:null, found:null};
+function justEffects(){
+  if(JUST.psy){ const c = document.querySelector(`.qa[data-qid="${JUST.psy}"] .verdict-chip`); JUST.psy = null;
+    if(c){ c.classList.add('psy-stamp'); setTimeout(()=>SND.stamp(), 250); } }
+}
+// Знайдений доказ «летить» у вкладку «Докази», лічильник підстрибує
+function flyToEvidence(id, from){
+  const tab = document.querySelector('[data-tab="evidence"]'); if(!tab || !EV[id]) return;
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const a = from || {left:innerWidth/2-80, top:innerHeight/2-40, width:160, height:80}, b = tab.getBoundingClientRect();
+  const el = document.createElement('div'); el.className = 'fly-ev'; el.innerHTML = `<i></i>${esc(EV[id].title)}`;
+  el.style.left = (a.left + a.width/2) + 'px'; el.style.top = (a.top + a.height/2) + 'px';
+  document.body.appendChild(el);
+  const dx = (b.left + b.width/2) - (a.left + a.width/2), dy = (b.top + b.height/2) - (a.top + a.height/2);
+  el.animate([{transform:'translate(-50%,-50%) scale(1) rotate(0)', opacity:1},
+              {transform:`translate(calc(-50% + ${dx*.5}px), calc(-50% + ${dy*.5 - 80}px)) scale(.9) rotate(-8deg)`, opacity:1, offset:.5},
+              {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.25) rotate(4deg)`, opacity:.2}],
+             {duration:900, easing:'cubic-bezier(.4,0,.2,1)'}).onfinish = () => { el.remove(); const n = document.querySelector('[data-tab="evidence"] .n');
+    if(n){ n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); } SND.tap(); };
+  SND.whoosh();
+}
 // Щойно поставлене питання: відповідь «друкується» як на машинці
 let TYPE_Q = null, TYPE_T = null;
 function typeAnswer(){
@@ -2230,11 +2314,16 @@ function openModal(title, kind, html){
     <div>${html}</div></div></div>`;
   const x = $('#modal-root .x'); if(x) x.focus();
 }
-function closeModal(){ $('#modal-root').innerHTML=''; }
+function closeModal(){
+  const m = document.querySelector('#modal-root .modal'), r = m && m.getBoundingClientRect();
+  $('#modal-root').innerHTML='';
+  if(JUST.found && has(JUST.found)){ const id = JUST.found; JUST.found = null; flyToEvidence(id, r ? {left:r.left+r.width/2-90, top:r.top+r.height/2-40, width:180, height:80} : null); }
+}
 function openEvidence(id){
   const E = EV[id]; let extra = '';
   if(LAB[id]){
-    if(S.lab[id]) extra = `<div class="lab-box"><div class="eyebrow">Висновок лабораторії</div><p>${esc(LAB[id])}</p></div>`;
+    if(S.lab[id]){ const fresh = JUST.lab===id; JUST.lab = null; if(fresh) setTimeout(()=>SND.ding(), 2400);
+      extra = `<div class="lab-box${fresh?' scan':''}"><div class="eyebrow">Висновок лабораторії</div><div class="lab-scr"><i class="lab-beam"></i></div><p>${esc(LAB[id])}</p></div>`; }
     else if(lrole()==='lab' && charges()>0 && myTurn()) extra = `<button class="btn lab-btn" data-act="lab" data-id="${id}">Віддати на лабораторний аналіз (лишилось ${charges()})</button>`;
     else extra = `<div class="doc-cap">Цей доказ можна дослідити в лабораторії. Це вміє Криміналіст, коли веде команду.</div>`;
   }
@@ -2924,14 +3013,27 @@ function afterSync(){
   if(fresh.length){
     LOCAL.seenNews = S.inbox.length;
     if(fresh.some(m=>m.kind!=='hint')) SND.ring(); else SND.paper();
-    openModal(fresh.length>1?'Поки ви були в дорозі':fresh[0].title, (fresh[0].kind==='hint'?'Записка від капітана Гейла':fresh[0].kind==='inform'?'Здібність · Інформатор':'Термінове повідомлення')+' · '+fresh[fresh.length-1].t,
-      fresh.map(m=>`<div class="news">${fresh.length>1?`<b>${esc(m.title)}</b>`:''}<p>${esc(m.text)}</p></div>`).join(''));
+    const kind = fresh.every(m=>m.kind==='hint') ? 'hint' : fresh.some(m=>m.kind==='inform') ? 'inform' : 'news';
+    // Кожен тип повідомлення має свій «носій»: телетайпна стрічка, телефонна розмова чи записка капітана
+    const item = (m,i) => kind==='hint'
+      ? `<div class="note-pad" style="--i:${i}"><i class="clip-i"></i><div class="np-holes"></div>${fresh.length>1?`<b>${esc(m.title)}</b>`:''}<p>${esc(m.text)}</p><span class="np-sign">— Р. Гейл</span></div>`
+      : kind==='inform'
+      ? `<div class="call" style="--i:${i}"><div class="call-ph">☎<i></i><i></i></div><div class="call-bub"><small>Інформатор · ${esc(m.t)}</small><p>${esc(m.text)}</p></div></div>`
+      : `<div class="ttype" style="--i:${i}"><div class="tt-h"><span>ТЕЛЕТАЙП · ПОЛІЦІЯ ҐРЕЙСТОУНА</span><span>${esc(m.t)}</span></div><b>${esc(m.title)}</b><p>${esc(m.text)}</p><em class="tt-stamp">Терміново</em></div>`;
+    openModal(fresh.length>1?'Поки ви були в дорозі':fresh[0].title, (kind==='hint'?'Записка від капітана Гейла':kind==='inform'?'Здібність · Інформатор':'Термінове повідомлення')+' · '+fresh[fresh.length-1].t,
+      fresh.map(item).join(''));
+    const bg = document.querySelector('#modal-root .modal-bg'); if(bg) bg.classList.add('nw', 'nw-'+kind);
+    if(kind==='news') setTimeout(()=>SND.stamp(), 1100);
   }
   if(NET.mode!=='online') save();
 }
 function showRoles(){
   openModal('Ролі команди', 'Брифінг', `<p style="margin:0 0 12px">Кожен детектив має свою здібність. Користуватися нею можна лише тоді, коли ви ведете команду, тож плануйте, чия черга їхати.</p>`+
-    players().map((n,i)=>`<div class="role-line"><b>${esc(n)}</b><span class="role-chip big">${S.roles[i]?ROLES[S.roles[i]].name:''}</span><p>${S.roles[i]?esc(ROLES[S.roles[i]].desc):''}</p></div>`).join(''));
+    `<div class="role-deck">${players().map((n,i)=>{ const r = S.roles[i], R = ROLES[r];
+      return `<div class="role-card" style="--i:${i}"><div class="rc-in"><div class="rc-back">Ґ<small>Поліція Ґрейстоуна</small></div>
+        <div class="rc-front"><span class="rc-ico">${{psy:'◉',lab:'⚗',driver:'⛟',inf:'☎'}[r]||'★'}</span><b>${esc(n)}</b><span class="role-chip big">${R?R.name:''}</span><p>${R?esc(R.desc):''}</p></div></div></div>`; }).join('')}</div>`);
+  const bg = document.querySelector('#modal-root .modal-bg'); if(bg) bg.classList.add('roles-anim');
+  players().forEach((_,i)=>setTimeout(()=>SND.whoosh(), 350 + i*320));
 }
 
 /* ---------- Обробники ---------- */
@@ -2944,10 +3046,10 @@ document.addEventListener('click', e=>{
   const t = e.target.closest('[data-act],[data-tab],[data-pin],[data-item],[data-ask],[data-ev],[data-psy],[data-vote],[data-me],[data-pick]');
   if(!t) return;
   if(t.dataset.me!==undefined){ const v=+t.dataset.me; NET.me = v<0 ? -1 : v; lsSet('gs-me-'+NET.code, String(NET.me)); pushPresence(); closeModal(); render(); return; }
-  if(t.dataset.psy){ if(myTurn()) dispatch({t:'psy', qid:t.dataset.psy}); return; }
+  if(t.dataset.psy){ if(myTurn()){ JUST.psy = t.dataset.psy; dispatch({t:'psy', qid:t.dataset.psy}); } return; }
   if(t.dataset.vote){ const [i,s]=t.dataset.vote.split(':'); if(NET.mode==='online' && +i!==NET.me) return; dispatch({t:'vote', p:i, s}); return; }
   const a0 = t.dataset.act;
-  if(a0==='lab'){ if(myTurn()) dispatch({t:'lab', id:t.dataset.id}); return; }
+  if(a0==='lab'){ if(myTurn()){ JUST.lab = t.dataset.id; dispatch({t:'lab', id:t.dataset.id}); } return; }
   if(a0==='inform'){ if(myTurn()) dispatch({t:'inform'}); return; }
   if(a0==='zin'){ zoomAt(1.5); return; }
   if(a0==='zout'){ zoomAt(1/1.5); return; }
@@ -2961,7 +3063,7 @@ document.addEventListener('click', e=>{
   if(a0==='copylink'){ const txt = t.dataset.link; (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(()=>toast('Скопійовано'), ()=>{ const i=document.getElementById('room-link'); if(i){ i.select(); } toast('Виділіть і скопіюйте вручну'); }); return; }
   if(t.dataset.tab){ S.tab=t.dataset.tab; S.sel=null; render(); return; }
   if(t.dataset.pin){ selectPin(t.dataset.pin); return; }
-  if(t.dataset.item){ const id=t.dataset.item; if(has(id)) openEvidence(id); else dispatch({t:'item', id}); return; }
+  if(t.dataset.item){ const id=t.dataset.item; if(has(id)) openEvidence(id); else { JUST.found = id; dispatch({t:'item', id}); } return; }
   if(t.dataset.pick){ BOARD_PICK = BOARD_PICK===t.dataset.pick ? null : t.dataset.pick; SND.tap(); render(); return; }
   if(t.dataset.ev && BOARD_PICK && S.tab==='evidence'){ SND.tap(); dispatch({t:'link', s:BOARD_PICK, e:t.dataset.ev}); return; }
   if(t.dataset.ev){ openEvidence(t.dataset.ev); return; }
