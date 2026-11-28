@@ -615,6 +615,64 @@ html,body{background:
   .acc-foot .stamp-btn{width:100%}
 }
 @media (prefers-reduced-motion:reduce){.flash{display:none}.paper-np,.returned,.np-stamp,.ret-stamp,.acc-stamp{animation:none}}
+/* ---------- Фото місць ---------- */
+.ph{background:#0a0d11 center/cover no-repeat;position:relative;overflow:hidden;border-radius:8px}
+.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(6,8,11,.75));pointer-events:none}
+.ph-fb{display:grid;place-items:center;background:
+  radial-gradient(60% 80% at 30% 20%, rgba(232,161,58,.18), transparent 60%),
+  repeating-linear-gradient(105deg, rgba(190,210,235,.05) 0 1px, transparent 1px 14px),
+  linear-gradient(160deg,#1b1f26,#0b0e12)}
+.ph-fb span{font:700 40px var(--f-body);color:rgba(232,161,58,.55);text-shadow:0 0 24px rgba(232,161,58,.45);position:relative;z-index:1}
+.ph-banner{aspect-ratio:16/8;margin:-6px -6px 14px;border:1px solid var(--line)}
+.ph-card{aspect-ratio:16/7;margin:-4px -6px 8px;border-radius:9px}
+.ph-card.ph-fb span{font-size:30px}
+.ph-sm{width:96px;height:64px;flex:none;border-radius:6px}
+.ph-sm.ph-fb span{font-size:24px}
+.ph-sm::after{background:none}
+/* ---------- Адресна книга ---------- */
+.ab-q{width:100%;background:var(--panel-2);border:1px solid var(--amber-dim);border-radius:8px;padding:12px 14px;color:var(--fg);font:inherit;font-size:16px;box-shadow:0 0 18px -8px rgba(232,161,58,.6)}
+.ab-cols{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin-top:6px}
+.ab-cols .section-h{margin-top:14px}
+.ab-n{font-size:11px;background:var(--panel-2);color:var(--amber);border-radius:9px;padding:0 7px}
+.ab-list{display:flex;flex-direction:column;gap:4px;max-height:58vh;overflow:auto;scrollbar-width:thin;padding-right:4px}
+.ab-row{display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:8px;padding:6px 8px;color:var(--fg)}
+.ab-row:hover,.ab-row:focus-visible{background:rgba(232,161,58,.06);border-color:var(--amber-dim)}
+.ab-row[hidden]{display:none}
+.ab-main{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25}
+.ab-main b{font-weight:600;font-size:14px}
+.ab-main small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-meta{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.ab-meta em{font-style:normal;color:var(--amber)}
+.ab-ico{width:44px;text-align:center;color:var(--amber);flex:none}
+.ab-sus{font-style:normal;font-size:10.5px;color:#ff8f78;border:1px solid rgba(184,67,47,.6);border-radius:8px;padding:0 5px;margin-left:4px;vertical-align:middle}
+.ph-xs{width:44px;height:32px;flex:none;border-radius:4px}.ph-xs.ph-fb span{font-size:15px}.ph-xs::after{background:none}
+@media (max-width:760px){.ab-cols{grid-template-columns:1fr}.ab-list{max-height:none}}
+@media (max-width:600px){.bar .ab-btn .lbl{display:none}}
+/* ---------- Поїздки ---------- */
+.trips{list-style:none;margin:0;padding:0;max-width:860px;position:relative}
+.trips::before{content:"";position:absolute;left:78px;top:10px;bottom:10px;border-left:2px dashed rgba(232,161,58,.35)}
+.trips li{display:grid;grid-template-columns:64px 1fr;gap:28px;margin-bottom:14px;position:relative;animation:rise .35s ease both}
+.trips li::before{content:"";position:absolute;left:72px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--ink);border:2px solid var(--amber);box-shadow:0 0 10px rgba(232,161,58,.5)}
+.trips li.now::before{background:var(--amber)}
+.tr-time{text-align:right;padding-top:8px}
+.tr-time b{display:block;font-family:var(--f-type);font-weight:400;color:var(--amber);font-size:16px}
+.tr-time small{font-size:11px;color:var(--muted)}
+.tr-stop{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.trips li.now .tr-stop{border-color:var(--amber-dim);box-shadow:0 0 22px -8px rgba(232,161,58,.6)}
+.trips li.tr-empty .tr-stop{opacity:.75}
+.tr-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:6px}
+.tr-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tr-h b{font-family:var(--f-display);font-weight:500;font-size:18px}
+.here-chip{font-size:11px;font-weight:600;background:var(--amber);color:#1a1206;border-radius:10px;padding:1px 8px}
+.tr-ev{display:flex;flex-wrap:wrap;gap:6px}
+.chip-ev{background:rgba(232,161,58,.08);border:1px solid var(--amber-dim);color:var(--fg);border-radius:14px;padding:3px 10px;font-size:12.5px}
+.chip-ev:hover{border-color:var(--amber);color:var(--amber)}
+.tr-ppl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
+.tr-ppl span{display:inline-flex;gap:6px;align-items:center}
+.tr-none{font-size:12.5px;font-style:italic}
+.trail{fill:none;stroke:rgba(232,161,58,.55);stroke-width:2;stroke-dasharray:2 6;stroke-linecap:round;pointer-events:none}
+@media (max-width:600px){ .trips::before{left:50px} .trips li{grid-template-columns:40px 1fr;gap:22px} .trips li::before{left:44px} .tr-time b{font-size:13px} .ph-sm{width:64px;height:48px} .tr-stop{gap:10px;padding:10px} }
+@media (prefers-reduced-motion:reduce){.trips li{animation:none}}
 /* ---------- Значки на мапі ---------- */
 .pin .dot.ico{fill:#120d06;stroke:var(--amber);stroke-width:2.5}
 .pin-ico{font:700 13px var(--f-body);fill:var(--amber);pointer-events:none}
@@ -1249,7 +1307,7 @@ const ACCUSE = [
 const KEY = 'greystone-87-1014-uk';
 const fresh = () => ({stage:'intro', team:['',''], turn:0, time:0, trips:0, cur:'police', sel:null,
   visited:{police:true}, have:[], asked:{}, seenQ:{}, log:[], notes:'', hints:0, tab:'city', answers:{}, result:null,
-  roles:[], charges:[], judged:{}, lab:{}, tips:[], votes:{}, fired:[], inbox:[], burned:false, deadline:false, escaped:false, attempts:0, applied:[], links:[]});
+  roles:[], charges:[], judged:{}, lab:{}, tips:[], votes:{}, fired:[], inbox:[], burned:false, deadline:false, escaped:false, attempts:0, applied:[], links:[], tripLog:[], found:[]});
 let S = fresh();
 
 function save(){ if(typeof NET!=='undefined' && NET.mode==='online') return; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -1258,7 +1316,9 @@ function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)||'null'); r
 const has = f => S.have.includes(f);
 function give(list){
   (list||[]).forEach(f=>{
-    if(!has(f)){ S.have.push(f); if(EV[f]) toast('Новий доказ: '+EV[f].title); }
+    if(!has(f)){ S.have.push(f); if(EV[f]){ toast('Новий доказ: '+EV[f].title);
+      // для журналу поїздок: на якій зупинці знайдено
+      if(S.stage==='game'){ S.found = S.found||[]; S.found.push({e:f, s:(S.tripLog||[]).length, l:S.cur, t:clock().time}); } } }
   });
 }
 const evCount = () => S.have.filter(f=>EV[f]).length;
@@ -1391,14 +1451,15 @@ function viewBar(){
     <div class="spacer"></div>
     ${sndBtn()}
     ${S.stage==='game'&&lrole()==='inf'&&charges()>0&&myTurn()?'<button class="btn" data-act="inform">Подзвонити інформаторові</button>':''}
-    ${S.stage==='game'?`<button class="btn" data-act="hint">Підказка (${HINTS.length-S.hints})</button>
+    ${S.stage==='game'?`<button class="btn ab-btn" data-act="abook" title="Адресна книга (клавіша /)" aria-label="Адресна книга">📖<span class="lbl"> Адреси</span></button>
+    <button class="btn" data-act="hint">Підказка (${HINTS.length-S.hints})</button>
     <button class="btn primary" data-act="accuse">Закрити справу</button>`:''}
     ${S.stage==='result'?'<button class="btn" data-act="newgame">Нова гра</button>':''}
   </div></div>`;
 }
 
 function viewTabs(){
-  const t = [['city','Місто'],['evidence','Докази',evCount()],['log','Допити',S.log.length],['timeline','Хронологія',TIMELINE.filter(tlKnown).length],['suspects','Підозрювані'],['team','Команда'],['notes','Нотатник']];
+  const t = [['city','Місто'],['evidence','Докази',evCount()],['log','Допити',S.log.length],['trips','Поїздки',(S.tripLog||[]).length],['timeline','Хронологія',TIMELINE.filter(tlKnown).length],['suspects','Підозрювані'],['team','Команда'],['notes','Нотатник']];
   return `<div class="tabs" role="tablist">${t.map(([id,l,n])=>`<button class="tab" role="tab" aria-selected="${S.tab===id}" data-tab="${id}">${l}${n!==undefined?`<span class="n">${n}</span>`:''}</button>`).join('')}</div>`;
 }
 function viewTab(){
@@ -1406,6 +1467,7 @@ function viewTab(){
     case 'evidence': return viewEvidence();
     case 'log': return viewLog();
     case 'timeline': return viewTimeline();
+    case 'trips': return viewTrips();
     case 'suspects': return viewSuspects();
     case 'team': return viewTeam();
     case 'notes': return `<label class="section-h" for="notes">Спільний нотатник команди</label><textarea id="notes" class="notes" placeholder="Версії, час, суперечності…" ${NET.mode==='online'&&NET.canWrite===false?'readonly':''}>${esc(S.notes)}</textarea>${NET.mode==='online'?`<p class="muted" style="font-size:13px">${NET.canWrite===false?'Нотатник у вас лише для читання: редагувати його можуть гравці з правом запису.':'Нотатник спільний: його бачать і редагують усі телефони в кімнаті.'}</p>`:''}`;
@@ -1625,10 +1687,12 @@ function mapSVG(){
   clampView();
   const ents = Object.entries(LOC).sort((a,b)=>(b[1].minor?1:0)-(a[1].minor?1:0));
   const pins = ents.map(([id,L])=>pinHTML(id,L)).join('');
-  let route = '';
+  // Пройдений маршрут: тонкий пунктир через усі зупинки по черзі
+  const pts = ['police'].concat((S.tripLog||[]).map(t=>t.to)).map(id=>LOC[id]).filter(Boolean);
+  let route = pts.length>1 ? `<path class="trail" vector-effect="non-scaling-stroke" d="M${pts.map(L=>L.x+' '+L.y).join(' L')}"/>` : '';
   if(S.sel && S.sel!==S.cur){
     const a=LOC[S.cur], b=LOC[S.sel]; const mx=(a.x+b.x)/2, my=(a.y+b.y)/2 - Math.hypot(b.x-a.x,b.y-a.y)*0.18;
-    route = `<path class="route" vector-effect="non-scaling-stroke" d="M${a.x} ${a.y} Q${mx} ${my} ${b.x} ${b.y}"/>`;
+    route += `<path class="route" vector-effect="non-scaling-stroke" d="M${a.x} ${a.y} Q${mx} ${my} ${b.x} ${b.y}"/>`;
   }
   return `<svg class="map-svg ${zoomK()>=1.7?'zin':''}" viewBox="${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.w*MAP_H/MAP_W}" role="img" aria-label="Мапа Ґрейстоуна" style="touch-action:${zoomK()>1.01?'none':'pan-y'}">${MAP_BASE}${route}${pins}</svg>`;
 }
@@ -1675,6 +1739,7 @@ function viewMapCard(){
   const L = LOC[S.sel]; const m = travelMin(S.cur, S.sel); const p = players();
   return `<div class="map-card" role="dialog" aria-label="${esc(L.name)}">
     <button class="x card-x" data-act="stay" aria-label="Закрити">×</button>
+    ${L.minor?'':placeImg(S.sel,'ph-card')}
     <div class="eyebrow">${esc(L.type || 'Ключове місце')}${S.visited[S.sel]?' · ви вже були тут':''}</div>
     <h3>${esc(L.name)}</h3>
     <div class="card-addr">${ICON.pin}<span>${esc(L.addr)}</span></div>
@@ -1740,7 +1805,7 @@ function viewPlace(){
       ${avail.map(q=>`<button class="q ${(q.req&&!S.seenQ[q.id])?'new':''}" data-ask="${pid}:${q.id}">${esc(q.q)}</button>`).join('')}
       ${!avail.length?'<div class="muted" style="font-size:13.5px">Більше питань поки немає. Нові докази можуть відкрити нові.</div>':''}</div></div>`;
   }).join('');
-  return `<div class="place-main"><div class="eyebrow">Ви тут${L.type?' · '+esc(L.type):''}</div><h2 style="margin-top:6px">${esc(L.name)}</h2><div class="addr">${esc(L.addr)}</div>
+  return `<div class="place-main">${L.minor?'':placeImg(id,'ph-banner')}<div class="eyebrow">Ви тут${L.type?' · '+esc(L.type):''}</div><h2 style="margin-top:6px">${esc(L.name)}</h2><div class="addr">${esc(L.addr)}</div>
     <p class="desc">${esc(L.desc)}</p>
     ${L.items.length?`<div class="section-h">Оглянути</div><div class="items">${items}</div>`:''}</div>
     <div class="place-people">${L.people.length?`<div class="section-h" style="margin-top:0">Люди</div>${people}`:'<p class="muted">Тут нікого немає.</p>'}</div>`;
@@ -1928,6 +1993,67 @@ function openCompare(a, b){
   const m = document.querySelector('.modal'); if(m) m.classList.add('wide');
 }
 
+// Фото місць (data URI, вбудовуються з detective-game\places\<id>.jpg). Поки фото немає — стилізована заглушка зі значком.
+const PLACE_SRC = {};
+function placeImg(id, cls){
+  const src = PLACE_SRC[id];
+  return src ? `<div class="ph ${cls||''}" style="background-image:url('${src}')" role="img" aria-label="${esc(LOC[id].name)}"></div>`
+    : `<div class="ph ph-fb ${cls||''}" aria-hidden="true"><span>${PIN_ICON[id]||'•'}</span></div>`;
+}
+
+// Адресна книга: пошук і місць (назва, тип, адреса), і людей (ім’я, роль) — людина веде до свого місця
+const placeOf = pid => Object.keys(LOC).find(id=>LOC[id].people.includes(pid));
+function openAddressBook(){
+  const places = Object.entries(LOC).sort((a,b)=>(a[1].minor?1:0)-(b[1].minor?1:0) || a[1].name.localeCompare(b[1].name,'uk'));
+  const people = Object.keys(PEOPLE).filter(placeOf).sort((a,b)=>PEOPLE[a].name.localeCompare(PEOPLE[b].name,'uk'));
+  const norm = s => s.toLowerCase().replace(/[’'«»"]/g,'');
+  const pl = places.map(([id,L])=>`<button class="ab-row" data-act="abgo" data-id="${id}" data-q="${esc(norm(L.name+' '+(L.type||'ключове місце')+' '+L.addr+' '+L.people.map(p=>PEOPLE[p]?PEOPLE[p].name:'').join(' ')))}">
+      ${L.minor?`<span class="ab-ico">${S.visited[id]?'●':'○'}</span>`:placeImg(id,'ph-xs')}
+      <span class="ab-main"><b>${esc(L.name)}</b><small>${esc(L.addr)}${L.type?' · '+esc(L.type):' · ключове місце'}</small></span>
+      <span class="ab-meta">${S.cur===id?'<em>ви тут</em>':S.visited[id]?'✓ відвідано':travelMin(S.cur,id)+' хв'}</span></button>`).join('');
+  const pp = people.map(pid=>{ const at = placeOf(pid), P = PEOPLE[pid];
+    return `<button class="ab-row" data-act="abgo" data-id="${at}" data-q="${esc(norm(P.name+' '+P.role+' '+LOC[at].name+' '+LOC[at].addr))}">
+      ${portrait(pid,36)}<span class="ab-main"><b>${esc(P.name)}${SUSPECT_IDS.has(pid)?' <i class="ab-sus">підозрюваний</i>':''}</b><small>${esc(P.role)} · ${esc(LOC[at].name)}</small></span>
+      <span class="ab-meta">${(S.asked[pid]||[]).length?((S.asked[pid]||[]).length+' пит.'):''}</span></button>`; }).join('');
+  openModal('Адресна книга Ґрейстоуна', 'Довідник міста · 1987', `<input id="ab-q" class="ab-q" type="search" placeholder="Місце, адреса чи людина: «пошта», «Каштанова», «Френк»…" autocomplete="off">
+    <div class="ab-cols"><section><div class="section-h">Місця <span class="ab-n" data-n="pl">${places.length}</span></div><div class="ab-list" data-list="pl">${pl}</div></section>
+    <section><div class="section-h">Люди <span class="ab-n" data-n="pp">${people.length}</span></div><div class="ab-list" data-list="pp">${pp}</div></section></div>
+    <p class="ab-empty muted" hidden>Нічого не знайдено. Спробуйте інше слово.</p>`);
+  const m = document.querySelector('.modal'); if(m) m.classList.add('wide');
+  setTimeout(()=>{ const q=document.getElementById('ab-q'); if(q) q.focus(); }, 50);
+}
+function abFilter(v){
+  const q = v.trim().toLowerCase().replace(/[’'«»"]/g,''); let total = 0;
+  document.querySelectorAll('.ab-list').forEach(list=>{ let n = 0;
+    list.querySelectorAll('.ab-row').forEach(r=>{ const ok = !q || q.split(/\s+/).every(w=>r.dataset.q.includes(w)); r.hidden = !ok; if(ok) n++; });
+    const c = document.querySelector(`.ab-n[data-n="${list.dataset.list}"]`); if(c) c.textContent = n; total += n; });
+  const e = document.querySelector('.ab-empty'); if(e) e.hidden = total>0;
+}
+
+// Журнал поїздок: кожна зупинка — куди, хто вів, скільки їхали, що знайшли й кого допитали
+function viewTrips(){
+  const log = S.tripLog||[], found = S.found||[], p = players();
+  const stops = [{to:'police', arr:'08:00', start:true}].concat(log);
+  const html = stops.map((st,i)=>{
+    const L = LOC[st.to]; if(!L) return '';
+    const ev = found.filter(f=>f.s===i && EV[f.e]);
+    const qs = S.log.filter(e=> e.s!==undefined ? e.s===i : (e.l===st.to && i===stops.map(x=>x.to).lastIndexOf(st.to)));
+    const ppl = [...new Set(qs.map(e=>e.p))];
+    const empty = !ev.length && !qs.length;
+    return `<li class="${i===stops.length-1?'now':''} ${empty?'tr-empty':''}">
+      <div class="tr-time"><b>${st.arr||'—'}</b>${st.start?'<small>старт</small>':`<small>${st.min} хв дороги</small>`}</div>
+      <div class="tr-stop">${placeImg(st.to,'ph-sm')}
+        <div class="tr-body"><div class="tr-h"><b>${esc(L.name)}</b>${i===stops.length-1?'<span class="here-chip">ви тут</span>':''}</div>
+          <small class="muted">${st.start?'Початок розслідування, 08:00':`з ${esc(LOC[st.f]?LOC[st.f].name:'?')} · вів ${esc(p[st.by]||'?')}${st.r&&ROLES[st.r]?' ('+ROLES[st.r].name+')':''}`}</small>
+          ${ev.length?`<div class="tr-ev">${ev.map(f=>`<button class="chip-ev" data-ev="${f.e}">📎 ${esc(EV[f.e].title)}</button>`).join('')}</div>`:''}
+          ${ppl.length?`<div class="tr-ppl">${ppl.map(pid=>`<span title="${esc(PEOPLE[pid].role)}">${portrait(pid,24)}${esc(PEOPLE[pid].name)} · ${qs.filter(e=>e.p===pid).length} пит.</span>`).join('')}</div>`:''}
+          ${empty?'<div class="muted tr-none">Нічого не знайдено</div>':''}</div></div></li>`;
+  }).join('');
+  const mins = log.reduce((a,t)=>a+(t.min||0),0);
+  return `<div class="tl-head"><div><div class="eyebrow">Маршрут команди</div><h2>Поїздки</h2></div><span class="muted">${log.length} ${log.length===1?'поїздка':log.length>=2&&log.length<=4?'поїздки':'поїздок'} · у дорозі ${Math.floor(mins/60)} год ${mins%60} хв</span></div>
+    <ol class="trips">${html}</ol>`;
+}
+
 // Хронологія вечора 14 жовтня: події з’являються, коли команда про них дізнається
 // need — докази/прапорці (has) або питання «q:<pid>:<qid>», будь-що з переліку
 const TIMELINE = [
@@ -2102,12 +2228,15 @@ function applyAction(a){
       S.stage='game'; return true;
     case 'go':
       if(S.stage!=='game' || !LOC[a.to] || a.to===S.cur) return false;
-      S.time += travelMin(S.cur,a.to); S.trips++; S.cur=a.to; S.visited[a.to]=true; S.turn++; markSeen(); tickEvents(); return true;
+      { const min = travelMin(S.cur,a.to); S.tripLog = S.tripLog||[];
+        S.tripLog.push({f:S.cur, to:a.to, dep:clock().time, min, by:leader(), r:lrole()||''});
+        S.time += min; S.tripLog[S.tripLog.length-1].arr = clock().time; }
+      S.trips++; S.cur=a.to; S.visited[a.to]=true; S.turn++; markSeen(); tickEvents(); return true;
     case 'item': if(!EV[a.id] || has(a.id)) return false; give([a.id]); return true;
     case 'ask': {
       const q = Q[a.pid] && Q[a.pid].find(x=>x.id===a.qid); if(!q) return false;
       const asked = (S.asked[a.pid] = S.asked[a.pid]||[]); if(asked.includes(a.qid)) return false;
-      asked.push(a.qid); S.log.push({p:a.pid,q:a.qid,l:S.cur,t:clock().time}); give(q.gives); return true; }
+      asked.push(a.qid); S.log.push({p:a.pid,q:a.qid,l:S.cur,t:clock().time,s:(S.tripLog||[]).length}); give(q.gives); return true; }
     case 'psy': if(lrole()!=='psy' || charges()<=0 || S.judged[a.qid]) return false; S.judged[a.qid]=true; S.charges[leader()]--; return true;
     case 'lab': if(lrole()!=='lab' || charges()<=0 || !LAB[a.id] || S.lab[a.id]) return false; S.lab[a.id]=true; S.charges[leader()]--; return true;
     case 'inform': if(lrole()!=='inf' || charges()<=0) return false; informApply(); return true;
@@ -2383,6 +2512,8 @@ document.addEventListener('click', e=>{
   if(act==='add'){ syncTeam(); const tm=LOCAL.teamDraft||S.team; tm.push(''); LOCAL.teamDraft=tm; if(NET.mode!=='online') S.team=tm; render(); return; }
   if(act==='rm'){ syncTeam(); const tm=LOCAL.teamDraft||S.team; tm.splice(+t.dataset.i,1); LOCAL.teamDraft=tm; if(NET.mode!=='online') S.team=tm; render(); return; }
   if(act==='start'){ syncTeam(); const team=(LOCAL.teamDraft||S.team).map((n,i)=>String(n).trim()||('Детектив '+(i+1))); LOCAL.teamDraft=null; dispatch({t:'start', team}); return; }
+  if(act==='abook'){ SND.paper(); openAddressBook(); return; }
+  if(act==='abgo'){ closeModal(); SND.tap(); selectPin(t.dataset.id); window.scrollTo({top:0, behavior:'smooth'}); return; }
   if(act==='compare'){ const w = document.getElementById('cmp-with'); if(w) openCompare(t.dataset.id, w.value); return; }
   if(act==='dock'){ PLACE_OPEN = !PLACE_OPEN; render(); return; }
   if(act==='snd'){ SND.toggle(); document.querySelectorAll('.snd-box').forEach(b=>b.outerHTML=sndBtn()); return; }
@@ -2422,6 +2553,7 @@ document.addEventListener('pointerup', ()=>{ if(DRAG){ DRAG.svg.classList.remove
 document.addEventListener('pointercancel', ()=>{ DRAG=null; DRAGGED=false; });
 
 document.addEventListener('keydown', e=>{
+  if(e.key==='/' && S.stage==='game' && !$('#modal-root').innerHTML && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){ e.preventDefault(); openAddressBook(); return; }
   if(e.key==='Escape'){ if($('#modal-root').innerHTML) closeModal(); else if(MAPFULL){ MAPFULL=false; render(); } else if(S.sel){ S.sel=null; render(); } }
   if((e.key==='Enter'||e.key===' ') && e.target.dataset && e.target.dataset.pin && e.target.tagName.toLowerCase()==='g'){ e.preventDefault(); selectPin(e.target.dataset.pin); }
   if(e.key==='Enter' && e.target.id==='room-code'){ joinRoom(e.target.value); }
@@ -2432,6 +2564,7 @@ document.addEventListener('input', e=>{
     return; }
   if(e.target.id==='notes'){ S.notes=e.target.value; clearTimeout(LOCAL.notesT); const v=e.target.value;
     LOCAL.notesT=setTimeout(()=>dispatch({t:'notes', text:v}), NET.mode==='online'?1200:200); }
+  if(e.target.id==='ab-q'){ abFilter(e.target.value); return; }
   if(e.target.id==='loc-q'){ const q=e.target.value.trim().toLowerCase();
     document.querySelectorAll('.addr-list [data-q]').forEach(b=>b.hidden = !!q && !b.dataset.q.includes(q)); }
   if(e.target.closest && e.target.closest('.team-row')){ syncTeam(); }
