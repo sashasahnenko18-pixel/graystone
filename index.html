@@ -4,7 +4,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Golos+Text:wght@400;500;600&family=PT+Mono&family=Caveat:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Golos+Text:wght@400;500;600&family=PT+Mono&family=Caveat:wght@500&family=Old+Standard+TT:wght@400;700&display=swap">
 <style>
 /* Layout: нічне місто — темна мапа ліворуч, панель місця праворуч; документи — папір поверх ночі */
 :root{
@@ -25,7 +25,8 @@
   --street:#24313f;
   --f-display:"Oswald","Arial Narrow",Impact,sans-serif;
   --f-body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-type:"PT Mono","Courier New",monospace;
+  --f-type:"Courier New","PT Mono",Courier,monospace;
+  --f-serif:"Old Standard TT","Times New Roman",Georgia,serif;
   --f-hand:"Caveat","Segoe Print","Comic Sans MS",cursive;
   color-scheme:dark;
 }
@@ -784,6 +785,63 @@ html,body{background:
 .trail{fill:none;stroke:rgba(232,161,58,.55);stroke-width:2;stroke-dasharray:2 6;stroke-linecap:round;pointer-events:none}
 @media (max-width:600px){ .trips::before{left:50px} .trips li{grid-template-columns:40px 1fr;gap:22px} .trips li::before{left:44px} .tr-time b{font-size:13px} .ph-sm{width:64px;height:48px} .tr-stop{gap:10px;padding:10px} }
 @media (prefers-reduced-motion:reduce){.trips li{animation:none}}
+/* ---------- Фото-докази ---------- */
+.sheet .fr.has-img,.photo .img.has-img{border:0;cursor:zoom-in;background:#111 center/cover no-repeat;color:transparent;padding:0;filter:sepia(.15) contrast(1.05)}
+.sheet .fr.has-img{aspect-ratio:3/2}
+.sheet .fr.has-img:hover,.photo .img.has-img:hover{filter:none;outline:2px solid var(--amber)}
+.has-img .ts{color:#ff9a3c;text-shadow:0 0 6px rgba(255,120,30,.9),0 0 1px #000;font-weight:700}
+.photo-cap{font:500 18px var(--f-hand);color:#333;text-align:center;margin-top:8px}
+.lightbox{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:20px;cursor:zoom-out;animation:fxIn .2s ease}
+.lightbox figure{margin:0;max-width:min(1000px,96vw);background:#efe9db;padding:12px 12px 16px;box-shadow:0 30px 80px rgba(0,0,0,.8);transform:rotate(-.6deg)}
+.lightbox img{display:block;max-width:100%;max-height:78vh}
+.lightbox figcaption{font:14px var(--f-type);color:#2a241c;margin-top:10px;text-align:center}
+.lightbox figcaption b{color:#c0281c}
+/* ---------- Документи ---------- */
+.doc-sheet{position:relative;padding:26px 30px 26px 46px;color:#24201a;border-radius:1px;
+  background:
+    radial-gradient(130% 90% at 50% 50%, transparent 60%, rgba(120,85,40,.18) 100%),
+    linear-gradient(180deg, transparent 49.6%, rgba(90,70,40,.10) 50%, rgba(255,255,255,.25) 50.6%, transparent 51.2%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    linear-gradient(175deg,#f3ecda,#ebe1c8);
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 14px 34px rgba(0,0,0,.45),0 2px 4px rgba(0,0,0,.3)}
+.doc-sheet::before{content:"";position:absolute;left:14px;top:60px;width:13px;height:13px;border-radius:50%;background:#1b1712;box-shadow:inset 0 2px 2px rgba(0,0,0,.6),0 160px 0 0 #1b1712}
+.doc-sheet::after{content:"";position:absolute;left:34px;top:0;bottom:0;border-left:1px solid rgba(190,60,50,.25)}
+.tw{font-family:var(--f-type);font-size:14.5px;line-height:1.62;letter-spacing:.01em;color:#24201a;
+  text-shadow:0 0 .6px rgba(20,15,10,.55),.25px .2px 0 rgba(20,15,10,.35)}
+.tw .ink{opacity:.72}.tw .ink.f{opacity:.5}
+.tw .jo{position:relative;top:-.16em;opacity:.85}
+.lh{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border-bottom:3px double #3a2f22;padding-bottom:10px;margin-bottom:14px;text-shadow:none}
+.lh-emb{width:38px;height:38px;border-radius:50%;border:2px solid #3a2f22;display:grid;place-items:center;font:700 18px var(--f-serif);color:#3a2f22}
+.lh b{display:block;font:700 15.5px var(--f-serif);text-transform:uppercase;letter-spacing:.06em;color:#1e1912}
+.lh small{display:block;font:italic 12.5px var(--f-serif);color:#5a4c38;margin-top:1px}
+.lh-no{font:12px var(--f-type);color:#5a4c38;border:1px solid #8a7a5a;padding:2px 6px;white-space:nowrap}
+.tw-title{font-family:var(--f-type);font-weight:700;font-size:15.5px;text-align:center;letter-spacing:.14em;text-decoration:underline;text-underline-offset:4px;margin:2px 0 14px}
+.tw-row{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:4px 10px;align-items:baseline}
+.tw-lab{font-weight:700;white-space:nowrap}
+.tw-val{border-bottom:1px dotted rgba(60,50,30,.35)}
+.tw-gap{height:.8em}
+.tw-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:22px;text-shadow:none}
+.sig{display:flex;flex-direction:column;min-width:150px;border-top:1px solid #4a3e2c;padding-top:2px}
+.sig i{font:500 26px var(--f-hand);color:#1f3a6e;transform:rotate(-4deg) translateY(-10px);margin-bottom:-14px;order:-1}
+.sig small{font:11px var(--f-type);color:#6a5c46}
+.ink-stamp{display:inline-block;border:3px double rgba(150,35,40,.75);color:rgba(150,35,40,.8);font:700 13px var(--f-serif);text-transform:uppercase;letter-spacing:.12em;padding:6px 12px;border-radius:6px;transform:rotate(var(--r));max-width:230px;text-align:center;
+  mix-blend-mode:multiply;opacity:.9;background:repeating-linear-gradient(90deg,transparent 0 3px,rgba(243,236,218,.25) 3px 4px)}
+.doc-sheet.plain{background:linear-gradient(175deg,#f6f2e6,#ece6d4);padding-left:30px}
+.doc-sheet.plain::before,.doc-sheet.plain::after{display:none}
+.doc-sheet.ticket{max-width:440px;margin:0 auto;padding:22px 24px;border-radius:4px;
+  -webkit-mask:radial-gradient(circle 8px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+          mask:radial-gradient(circle 8px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.doc-sheet.ticket::before{display:none}
+.doc-sheet.ticket::after{left:0;right:0;top:50%;border-left:0;border-top:2px dashed rgba(60,50,30,.18);pointer-events:none}
+.evtag{position:relative;max-width:520px;background:linear-gradient(180deg,#dcbf83,#c9a866);color:#2b2012;padding:0;border-radius:6px;box-shadow:0 14px 30px rgba(0,0,0,.45);overflow:hidden}
+.evtag::before{content:"";position:absolute;right:16px;top:14px;width:14px;height:14px;border-radius:50%;background:#2a2015;box-shadow:inset 0 2px 3px rgba(0,0,0,.6)}
+.evtag-h{display:flex;flex-direction:column;gap:2px;padding:12px 18px;background:rgba(150,35,40,.85);color:#fff}
+.evtag-h b{font:700 15px var(--f-serif);text-transform:uppercase;letter-spacing:.16em}
+.evtag-h span{font:12.5px var(--f-type);opacity:.9}
+.evtag-b{padding:16px 18px;font:15px/1.6 var(--f-type);text-shadow:0 0 .5px rgba(0,0,0,.4)}
+.evtag-f{display:flex;justify-content:space-between;gap:10px;padding:8px 18px 12px;border-top:1px dashed rgba(60,40,15,.45);font:12.5px var(--f-type);color:#4a3820}
+.paper.doc{position:relative;background:linear-gradient(175deg,#f3ecda,#ebe1c8);box-shadow:0 14px 34px rgba(0,0,0,.45);border-top:4px solid #3a2f22}
+@media (max-width:600px){ .doc-sheet{padding:20px 16px 20px 34px} .doc-sheet::before{left:9px;width:10px;height:10px} .doc-sheet::after{left:24px} .tw{font-size:13.5px} .tw-row{grid-template-columns:1fr} .lh{grid-template-columns:auto 1fr} .lh-no{grid-column:1/-1;justify-self:start} }
 /* ---------- Значки на мапі ---------- */
 .pin .dot.ico{fill:#120d06;stroke:var(--amber);stroke-width:2.5}
 .pin-ico{font:700 13px var(--f-body);fill:var(--amber);pointer-events:none}
@@ -975,7 +1033,7 @@ const EV = {
   calendar:{title:'Настільний календар', kind:'Документ', loc:'house', body:()=>
 `<div class="paper"><div class="eyebrow" style="color:#7a6a4a">Четвер, 15 жовтня 1987</div><div style="margin-top:12px"><span class="hand">9:00 — І.Ф., аудит.<br>Книги Л. — взяти з собою!!</span></div></div>`+cap('Останнє слово підкреслене двічі. Почерк сильно нахилений ліворуч, так зазвичай пишуть шульги.')},
   photo_ribbon:{title:'Фото в рамці, 1971', kind:'Фото', loc:'house', body:()=>
-`<div class="photo"><div class="img">Відкриття готелю «Меріґолд».<br>Е. Голловей перерізає стрічку.<br>Праворуч аплодує молодий Л. Ґрейс.<span class="ts">ТРАВЕНЬ 1971</span></div></div>`+cap('Висить на стіні кабінету. Голловей тримає ножиці в лівій руці.')},
+`<div class="photo">${evPhoto('ribbon','Відкриття готелю «Меріґолд». Е. Голловей перерізає стрічку. Праворуч аплодує молодий Л. Ґрейс.','ТРАВЕНЬ 1971','img')}<div class="photo-cap">Відкриття «Меріґолда», 1971</div></div>`+cap('Висить на стіні кабінету. Голловей тримає ножиці в лівій руці.')},
   tickets:{title:'Конверт турагенції', kind:'Документ', loc:'house', body:()=>tw(
 `ТУРАГЕНЦІЯ «ОБРІЙ» · Ґрейстоун
 Два квитки: Нью-Йорк — Лісабон, 20 листопада 1987.
@@ -1033,11 +1091,11 @@ const EV = {
 І. Фокс`, false)},
   photos:{title:'Контрольний аркуш фотографа', kind:'Фото', loc:'hall', body:()=>
 `<div class="sheet">
-<div class="fr">В. Голловей і д-р Прайс біля фуршетного столу<span class="ts">'87 10 14 21:47</span></div>
-<div class="fr">Вальс. В. Голловей і д-р Прайс у центрі зали<span class="ts">'87 10 14 22:31</span></div>
-<div class="fr">Тост мера. За його спиною В. Голловей і д-р Прайс<span class="ts">'87 10 14 22:56</span></div>
-<div class="fr">Аукціон. Прайс піднімає табличку № 14<span class="ts">'87 10 14 23:18</span></div>
-<div class="fr">Гардероб. Вівіан і Прайс ідуть разом<span class="ts">'87 10 14 00:14</span></div>
+${evPhoto('ball1','В. Голловей і д-р Прайс біля фуршетного столу',"'87 10 14 21:47")}
+${evPhoto('ball2','Вальс. В. Голловей і д-р Прайс у центрі зали',"'87 10 14 22:31")}
+${evPhoto('ball3','Тост мера. За його спиною В. Голловей і д-р Прайс',"'87 10 14 22:56")}
+${evPhoto('ball4','Аукціон. Прайс піднімає табличку № 14',"'87 10 14 23:18")}
+${evPhoto('ball5','Гардероб. Вівіан і Прайс ідуть разом',"'87 10 14 00:14")}
 </div>`+cap('Дату й час камера впечатує в кадр. Рівз каже, що звіряв годинник камери з годинником ратуші.')},
   pawn_ticket:{title:'Квитанція ломбарду', kind:'Документ', loc:'pawn', body:()=>tw(
 `ЛОМБАРД КАПЛАНА · КВИТАНЦІЯ № 4471
@@ -1458,12 +1516,63 @@ const fmtLeft = m => m<=0 ? '0 хв' : (Math.floor(m/60) ? Math.floor(m/60)+' г
    ========================================================= */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function tw(t, defect){
-  let h = esc(t).replace(/\n/g,'<br>');
-  if(defect) h = h.replace(/[оО]/g, m=>'<span class="jo">'+m+'</span>');
-  return '<div class="paper tw">'+h+'</div>';
+// Фото-докази: справжній знімок, якщо вбудований (EVPHOTO_SRC), інакше — текстовий опис кадру. Клік — збільшити.
+const EVPHOTO_SRC = {};
+function evPhoto(key, desc, ts, cls){
+  const src = EVPHOTO_SRC[key], c = cls||'fr';
+  return src ? `<button class="${c} has-img" data-zoom="${key}" style="background-image:url('${src}')" title="${esc(desc)}" aria-label="${esc(desc)}"><span class="ts">${ts}</span></button>`
+    : `<div class="${c}">${esc(desc)}<span class="ts">${ts}</span></div>`;
 }
-const txt = t => '<div class="paper" style="font-size:15px;line-height:1.6">'+esc(t).replace(/\n/g,'<br>')+'</div>';
+/* ---------- Документи: бланки установ, машинопис, печатки ----------
+   CUR_DOC — id доказу, який зараз рендериться (ставлять openEvidence/openCompare), за ним береться бланк. */
+let CUR_DOC = null;
+const DOC_HEAD = {
+  police:{org:'Поліцейське управління м. Ґрейстоун', sub:'Площа Суду, 1 · черговий 555-0100', emb:'★', stamp:'Долучено до справи № 87-1014', sign:'Т. Барлоу'},
+  morgue:{org:'Окружне бюро судово-медичної експертизи', sub:'вул. Лікарняна, 40 · відділ розтинів', emb:'✚', stamp:'Експертиза · копія для слідства', sign:'д-р А. Лін'},
+  hotel:{org:'Готель «Меріґолд»', sub:'Бульвар Свободи, 3 · з 1971 року', emb:'✿', stamp:'Для службового користування'},
+  fox:{org:'«Фокс і партнери» · аудит і бухгалтерія', sub:'вул. Банківська, 9, 2-й поверх', emb:'§', stamp:'Конфіденційно', sign:'І. Фокс'},
+  pawn:{org:'Ломбард Каплана', sub:'вул. Мельників, 4 · гроші під заставу з 1952 р.', emb:'¤', ticket:true},
+  clinic:{org:'Кабінет сімейного лікаря', sub:'д-р С. Прайс · вул. Липова, 21', emb:'+', sign:'С. Прайс'},
+  post:{org:'Поштова служба Ґрейстоуна', sub:'Центральне відділення · абонентські скриньки', emb:'✉', stamp:'Пошта · 14 жов 1987'},
+  dryclean:{org:'Хімчистка «Сніжинка»', sub:'прийом і видача речей', emb:'❄', ticket:true},
+  garage:{org:'Автомайстерня Ковальського', sub:'ремонт · мийка · шиномонтаж', emb:'⚙', ticket:true},
+  bank:{org:'Банк Ґрейстоуна', sub:'відділ корпоративних рахунків', emb:'⌂', stamp:'Банк Ґрейстоуна · виконано'},
+};
+// Окремі документи: звичайний аркуш без бланку (записка навмисно — без підпису від руки) або свій бланк
+const DOC_OVERRIDE = {
+  note:{plain:true}, home_sample:{plain:true, stamp:'Зразок шрифту'}, hotel_sample:{plain:true, stamp:'Зразок шрифту'},
+  hotel_memo:{sign:'Л. Ґрейс'}, tickets:{org:'Турагенція «Обрій»', sub:'подорожі за океан · вул. Центральна, 30', emb:'✈', ticket:true},
+};
+const docNo = id => String(Object.keys(EV).indexOf(id)+1).padStart(3,'0');
+// Машинопис: нерівномірне чорнило (непрозорість кожної літери трохи інша), «о», що підстрибує, як доказ
+function inked(line, defect, seed){
+  let out = '', k = seed;
+  for(const ch of line){ k = (k*9301+49297)%233280; const r = k/233280;
+    const c = ch==='&'?'&amp;':ch==='<'?'&lt;':ch==='>'?'&gt;':ch;
+    if(defect && (ch==='о'||ch==='О')) out += `<span class="jo">${c}</span>`;
+    else if(ch!==' ' && r<.16) out += `<span class="ink${r<.05?' f':''}">${c}</span>`;
+    else out += c; }
+  return out;
+}
+function tw(t, defect){
+  const id = CUR_DOC, ev = id && EV[id], base = ev ? (DOC_HEAD[ev.loc]||{}) : {}, ov = (id && DOC_OVERRIDE[id]) || {};
+  const H = ov.plain ? {stamp:ov.stamp} : Object.assign({}, base, ov);
+  const lines = t.split('\n');
+  // Перший рядок великими літерами — назва документа
+  let title = '', i0 = 0;
+  if(lines[0] && lines[0]===lines[0].toUpperCase() && /[А-ЯҐЄІЇA-Z]{3}/.test(lines[0])){ title = lines[0]; i0 = 1; }
+  const body = lines.slice(i0).map((l,n)=>{
+    if(!l.trim()) return '<div class="tw-gap"></div>';
+    const m = /^([А-ЯҐЄІЇA-Z][^:]{1,28}):\s(.+)$/.exec(l);   // «Поле: значення» — рядок бланку
+    if(m) return `<div class="tw-row"><span class="tw-lab">${inked(m[1],defect,n*31+7)}:</span><span class="tw-val">${inked(m[2],defect,n*17+3)}</span></div>`;
+    return `<div class="tw-ln">${inked(l,defect,n*13+11)}</div>`;
+  }).join('');
+  const head = H.org ? `<header class="lh"><span class="lh-emb">${H.emb||'◆'}</span><div><b>${esc(H.org)}</b><small>${esc(H.sub||'')}</small></div><span class="lh-no">№ ${id?docNo(id):'—'}</span></header>` : '';
+  const foot = (H.sign||H.stamp) ? `<footer class="tw-foot">${H.sign?`<span class="sig"><i>${esc(H.sign)}</i><small>підпис</small></span>`:'<span></span>'}${H.stamp?`<span class="ink-stamp" style="--r:${(id?(id.length*7)%11:3)-6}deg">${esc(H.stamp)}</span>`:''}</footer>` : '';
+  return `<div class="paper tw doc-sheet${H.ticket?' ticket':''}${ov.plain?' plain':''}">${head}${title?`<h4 class="tw-title">${inked(title,defect,5)}</h4>`:''}<div class="tw-body">${body}</div>${foot}</div>`;
+}
+// Речовий доказ — бирка з номером, а не просто текст
+const txt = t => `<div class="paper evtag"><div class="evtag-h"><b>Речовий доказ</b><span>№ ${CUR_DOC?docNo(CUR_DOC):'—'} · справа 87-1014</span></div><div class="evtag-b">${esc(t).replace(/\n/g,'<br>')}</div><div class="evtag-f"><span>Вилучив: ________</span><span>Дата: 15.10.87</span></div></div>`;
 const placesWord = n => { const a=n%10, b=n%100; return n+' '+(a===1&&b!==11?'місце':a>=2&&a<=4&&(b<12||b>14)?'місця':'місць'); };
 const cap = t =>'<div class="doc-cap">'+esc(t)+'</div>';
 
@@ -2093,7 +2202,8 @@ function openEvidence(id){
   const others = S.have.filter(f=>EV[f] && f!==id);
   if(others.length) extra += `<div class="cmp-bar"><label for="cmp-with">Порівняти поруч з</label><select id="cmp-with">${others.map(o=>`<option value="${o}" ${COMPARE_HINT[id]===o?'selected':''}>${esc(EV[o].title)}</option>`).join('')}</select><button class="btn" data-act="compare" data-id="${id}">⇄ Порівняти</button></div>`;
   SND.paper();
-  openModal(E.title, E.kind, E.body()+extra);
+  CUR_DOC = id; const body = E.body(); CUR_DOC = null;
+  openModal(E.title, E.kind, body+extra);
 }
 // Уточнення: у місці можна спитати про конкретне слово (ім’я, предмет, назву) і отримати нову інформацію
 const CLARIFY = {
@@ -2128,8 +2238,8 @@ const COMPARE_HINT = {note:'home_sample', home_sample:'note', hotel_sample:'note
 function openCompare(a, b){
   if(!EV[a] || !EV[b] || !has(a) || !has(b)) return;
   SND.paper();
-  openModal('Порівняння доказів', 'Два документи поруч', `<div class="cmp-grid">${[a,b].map(id=>`<section><div class="eyebrow">${esc(EV[id].kind)} · ${esc(LOC[EV[id].loc].name)}</div><h3>${esc(EV[id].title)}</h3>${EV[id].body()}</section>`).join('')}</div>
-    <p class="doc-cap">Шукайте розбіжності: шрифт, час, деталі, яких не має бути.</p>`);
+  openModal('Порівняння доказів', 'Два документи поруч', `<div class="cmp-grid">${[a,b].map(id=>`<section><div class="eyebrow">${esc(EV[id].kind)} · ${esc(LOC[EV[id].loc].name)}</div><h3>${esc(EV[id].title)}</h3>${(CUR_DOC=id, EV[id].body())}</section>`).join('')}</div>
+    <p class="doc-cap">Шукайте розбіжності: шрифт, час, деталі, яких не має бути.</p>`); CUR_DOC = null;
   const m = document.querySelector('.modal'); if(m) m.classList.add('wide');
 }
 
@@ -2848,6 +2958,14 @@ document.addEventListener('pointermove', e=>{
 document.addEventListener('pointerup', ()=>{ if(DRAG){ DRAG.svg.classList.remove('dragging'); DRAG=null; } });
 document.addEventListener('pointercancel', ()=>{ DRAG=null; DRAGGED=false; });
 
+// Збільшення фото-доказу поверх вікна
+document.addEventListener('click', e=>{
+  const z = e.target.closest && e.target.closest('[data-zoom]'); if(!z) return;
+  e.stopPropagation(); const src = EVPHOTO_SRC[z.dataset.zoom]; if(!src) return;
+  const lb = document.createElement('div'); lb.className = 'lightbox';
+  lb.innerHTML = `<figure><img src="${src}" alt=""><figcaption>${esc(z.getAttribute('title')||'')} · <b>${esc(z.querySelector('.ts')?.textContent||'')}</b></figcaption></figure>`;
+  lb.addEventListener('click', ()=>lb.remove()); document.body.appendChild(lb); SND.paper();
+}, true);
 document.addEventListener('submit', e=>{
   const f = e.target.closest && e.target.closest('.clar-form'); if(!f) return;
   e.preventDefault(); const q = f.q.value.trim(); if(q.length<2 || !myTurn()) return;
