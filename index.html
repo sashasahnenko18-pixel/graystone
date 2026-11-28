@@ -759,6 +759,7 @@ html,body{background:
 .ab-sus{font-style:normal;font-size:10.5px;color:#ff8f78;border:1px solid rgba(184,67,47,.6);border-radius:8px;padding:0 5px;margin-left:4px;vertical-align:middle}
 .ph-xs{width:44px;height:32px;flex:none;border-radius:4px}.ph-xs.ph-fb span{font-size:15px}.ph-xs::after{background:none}
 @media (max-width:760px){.ab-cols{grid-template-columns:1fr}.ab-list{max-height:none}}
+@media (max-width:600px){.tab-body .ach-grid{grid-template-columns:1fr 1fr}.bar .snd-vol{display:none}.bar .snd-box{padding-right:2px}.bar .bar-in{column-gap:8px}.ach{padding:10px}.ach small{font-size:11px}.present-btn{padding:4px 8px;font-size:12px}}
 @media (max-width:600px){.bar .ab-btn .lbl{display:none}}
 /* ---------- Поїздки ---------- */
 .trips{list-style:none;margin:0;padding:0;max-width:860px;position:relative}
@@ -818,6 +819,58 @@ html,body{background:
 @keyframes develop{0%{opacity:0;filter:brightness(3) saturate(0) blur(2px);transform:translateY(10px) rotate(-3deg)}40%{opacity:1;filter:brightness(1.8) saturate(.3) blur(1px)}100%{filter:none;transform:none}}
 .ev-anim .cmp-bar,.ev-anim .doc-cap,.ev-anim .lab-box,.ev-anim .lab-btn{animation:lineIn .4s 1.9s ease-out both}
 .ev-done .tw-ln,.ev-done .tw-row{animation:none}
+/* ---------- Пред’явити доказ ---------- */
+.who{position:relative}
+.present-btn{margin-left:auto;padding:5px 10px;font-size:12.5px;border-color:var(--amber-dim);color:var(--amber)}
+.pres-head{display:flex;gap:14px;align-items:center;margin-bottom:14px}.pres-head p{margin:0;color:var(--muted)}
+.pres-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;perspective:900px}
+.pres-card{position:relative;text-align:left;min-height:96px;border:0;border-radius:3px;padding:12px;display:flex;flex-direction:column;gap:4px;box-shadow:0 10px 20px -8px rgba(0,0,0,.8);transition:transform .2s,box-shadow .2s;
+  animation:dealSm .45s calc(var(--i)*45ms) cubic-bezier(.2,.9,.3,1.1) both;background:linear-gradient(180deg,#f3ecdb,#e6dcc4);color:var(--paper-ink)}
+.pres-card.ev-tag{background:linear-gradient(180deg,#d9bb7c,#c9a663)}.pres-card.ev-pic{background:#f6f4ef}
+.pres-card .k{font:600 10.5px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:#8a2a1e}
+.pres-card b{font:13.5px var(--f-type)}
+.pres-card small{color:#7a6a4a;font-size:11px}
+.pres-card:hover:not(:disabled){transform:translateY(-6px) rotate(-1.5deg);box-shadow:0 18px 30px -8px rgba(0,0,0,.9),0 0 0 2px var(--amber)}
+.pres-card.used{opacity:.45;cursor:default}
+@keyframes dealSm{from{opacity:0;transform:translateY(30px) rotateX(40deg)}}
+.qa.present{border-left-color:#c9a663;background:linear-gradient(90deg,rgba(201,166,99,.1),transparent 60%)}
+.qa.present.hit{border-left-color:var(--stamp);background:linear-gradient(90deg,rgba(184,67,47,.14),transparent 60%)}
+.qa.present.pres-new{animation:presIn .7s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes presIn{from{opacity:0;transform:translateY(-30px) rotate(-3deg) scale(.9)}}
+.face.nervous{animation:nerv .09s linear 14;box-shadow:0 0 0 3px var(--stamp),0 0 18px rgba(184,67,47,.8)}
+@keyframes nerv{25%{transform:translateX(-2px) rotate(-3deg)}75%{transform:translateX(2px) rotate(3deg)}}
+/* ---------- Відзнаки ---------- */
+.medal{position:fixed;right:18px;top:84px;z-index:96;display:flex;gap:12px;align-items:center;background:linear-gradient(180deg,#1c1710,#0d0a07);border:1px solid var(--amber-dim);border-radius:40px 12px 12px 40px;padding:8px 18px 8px 8px;box-shadow:0 18px 40px rgba(0,0,0,.7),0 0 30px -6px rgba(232,161,58,.6);
+  animation:medIn .7s cubic-bezier(.2,.9,.3,1.3) both;max-width:calc(100% - 36px)}
+.medal.out{animation:medOut .5s ease-in forwards}
+@keyframes medIn{from{opacity:0;transform:translateX(120%) rotate(8deg)}}
+@keyframes medOut{to{opacity:0;transform:translateX(120%)}}
+.md-coin{position:relative;width:58px;height:58px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:26px;overflow:hidden;
+  background:radial-gradient(circle at 35% 30%,#ffe7a8,#e8a13a 45%,#8a5a1a 100%);box-shadow:inset 0 0 0 3px rgba(255,240,200,.6),inset 0 -4px 8px rgba(0,0,0,.35);animation:coin 1s .2s ease-out both}
+.md-coin::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);animation:shine 1.2s .8s ease-in-out both}
+@keyframes coin{from{transform:rotateY(540deg) scale(.4)}}
+@keyframes shine{from{transform:translateX(-80%)}to{transform:translateX(80%)}}
+.md-txt{display:flex;flex-direction:column;line-height:1.2}
+.md-txt small{font:600 10.5px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+.md-txt b{font:600 17px var(--f-display);color:#fff}
+.md-txt em{font-style:normal;font-size:12.5px;color:var(--muted)}
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.ach{display:flex;flex-direction:column;gap:3px;align-items:flex-start;background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:12px;opacity:.5;filter:grayscale(1)}
+.ach span{font-size:24px}.ach b{font:600 14px var(--f-display)}.ach small{color:var(--muted);font-size:12px;line-height:1.3}
+.ach.on{opacity:1;filter:none;border-style:solid;border-color:var(--amber-dim);box-shadow:0 0 20px -8px rgba(232,161,58,.6)}
+.ach.on span{filter:drop-shadow(0 0 8px rgba(232,161,58,.7))}
+/* ---------- Перекидний годинник ---------- */
+.flip-clock{display:inline-flex;gap:2px;align-items:center}
+.fc-d{position:relative;display:inline-block;font-style:normal;min-width:.72em;text-align:center;background:linear-gradient(180deg,#1b2129 50%,#141920 50%);border-radius:3px;padding:0 2px;box-shadow:inset 0 -1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.5);perspective:200px}
+.fc-sep{font-style:normal;opacity:.7;padding:0 1px}
+.fc-d.flip{animation:fcIn .6s ease-out}
+.fc-d.flip::before{content:attr(data-old);position:absolute;inset:0;background:linear-gradient(180deg,#1b2129 50%,#141920 50%);border-radius:3px;transform-origin:50% 100%;animation:fcOut .45s ease-in forwards;backface-visibility:hidden}
+@keyframes fcOut{to{transform:rotateX(-90deg);opacity:.4}}
+@keyframes fcIn{0%,40%{color:transparent}100%{color:inherit}}
+/* ---------- Блискавки над нічною мапою ---------- */
+.ph-night .map-tint::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 30% 10%, rgba(200,215,255,.55), transparent 70%);opacity:0;animation:light 19s 4s infinite}
+@keyframes light{0%,92%,100%{opacity:0}93%{opacity:.9}94%{opacity:.1}95.5%{opacity:.7}97%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pres-card,.qa.present.pres-new,.face.nervous,.medal,.md-coin,.md-coin::after,.fc-d.flip,.fc-d.flip::before,.ph-night .map-tint::after{animation:none!important}}
 /* ---------- Машини на мапі ---------- */
 .car circle{fill:#fff3cf}.car .glow{fill:url(#g-lamp);opacity:.9}
 .car.back circle{fill:#ff3a2a}.car.back .glow{fill:rgba(255,40,30,.18)}
@@ -1605,7 +1658,7 @@ const ACCUSE = [
 const KEY = 'greystone-87-1014-uk';
 const fresh = () => ({stage:'intro', team:['',''], turn:0, time:0, trips:0, cur:'police', sel:null,
   visited:{police:true}, have:[], asked:{}, seenQ:{}, log:[], notes:'', hints:0, tab:'city', answers:{}, result:null,
-  roles:[], charges:[], judged:{}, lab:{}, tips:[], votes:{}, fired:[], inbox:[], burned:false, deadline:false, escaped:false, attempts:0, applied:[], links:[], tripLog:[], found:[], clar:{}});
+  roles:[], charges:[], judged:{}, lab:{}, tips:[], votes:{}, fired:[], inbox:[], burned:false, deadline:false, escaped:false, attempts:0, applied:[], links:[], tripLog:[], found:[], clar:{}, shown:{}, ach:[]});
 let S = fresh();
 
 function save(){ if(typeof NET!=='undefined' && NET.mode==='online') return; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -1723,17 +1776,57 @@ function render(){
   fitLabels();
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitLabels);
   if(S.stage==='intro' && !document.querySelector('.intro-rain')) app.insertAdjacentHTML('afterbegin','<div class="intro-rain" aria-hidden="true"></div>');
-  typeAnswer(); justEffects();
+  typeAnswer(); justEffects(); achCheck(); flipClock();
   if(S.tab==='evidence' && S.stage==='game'){ drawStrings(); setTimeout(drawStrings, 320); } // вдруге — після анімації появи вкладки
   save();
 }
 let LAST_TAB = null; // анімуємо вміст лише при зміні вкладки, а не на кожен рендер
 // Що щойно сталося на цьому пристрої — для одноразових анімацій (печатка Психолога, лабораторія, знахідка)
-const JUST = {psy:null, lab:null, found:null};
+const JUST = {psy:null, lab:null, found:null, present:null};
 function justEffects(){
+  if(JUST.present){ const el = document.querySelector(`.qa.present[data-pres="${JUST.present}"]`); const [pid] = JUST.present.split(':'); JUST.present = null;
+    if(el){ el.classList.add('pres-new'); el.scrollIntoView({block:'nearest', behavior:'smooth'}); SND.whoosh();
+      if(el.classList.contains('hit')){ const face = document.querySelector(`.person[data-person="${pid}"] .face`); if(face){ face.classList.add('nervous'); setTimeout(()=>face.classList.remove('nervous'), 1600); } setTimeout(()=>SND.stamp(), 500); } } }
   if(JUST.psy){ const c = document.querySelector(`.qa[data-qid="${JUST.psy}"] .verdict-chip`); JUST.psy = null;
     if(c){ c.classList.add('psy-stamp'); setTimeout(()=>SND.stamp(), 250); } }
 }
+// Відзнаки детективів: виводяться зі стану гри; медаль вилітає один раз на пристрої
+const askedPeople = () => Object.keys(S.asked||{}).filter(p=>(S.asked[p]||[]).length);
+const ACH = [
+  {id:'first', ico:'🔎', name:'Перший слід', d:'Знайти перший доказ', ok:()=>evCount()>=1},
+  {id:'talk', ico:'🗣', name:'Язик до Ратуші доведе', d:'Допитати 6 різних людей', ok:()=>askedPeople().length>=6},
+  {id:'sus', ico:'🎭', name:'Особиста справа', d:'Поговорити з усіма п’ятьма підозрюваними', ok:()=>SUSPECTS.every(s=>askedPeople().includes(s.id))},
+  {id:'clar', ico:'❓', name:'Уточнювач', d:'Отримати 3 вдалі уточнення', ok:()=>Object.values(S.clar||{}).flat().filter(d=>d.i>=0).length>=3},
+  {id:'press', ico:'📎', name:'Тиск', d:'Двічі змусити людину знервуватися доказом', ok:()=>Object.entries(S.shown||{}).reduce((n,[p,l])=>n+l.filter(e=>presentReply(p,e).key).length,0)>=2},
+  {id:'web', ico:'🧵', name:'Майстер ниток', d:'Протягнути 4 нитки на дошці', ok:()=>(S.links||[]).length>=4},
+  {id:'ev', ico:'🗂', name:'Нишпорка', d:'Зібрати 12 доказів', ok:()=>evCount()>=12},
+  {id:'time', ico:'🕰', name:'Хронометрист', d:'Відновити 12 подій вечора', ok:()=>TIMELINE.filter(tlKnown).length>=12},
+  {id:'taxi', ico:'🚕', name:'Таксі Ґрейстоуна', d:'Зробити 10 поїздок', ok:()=>(S.trips||0)>=10},
+  {id:'win', ico:'⚖', name:'Справу розкрито', d:'Назвати вбивцю, мотив і доказ', ok:()=>S.result && S.result.score===100},
+  {id:'clean', ico:'🎖', name:'Чистий почерк', d:'Розкрити справу без жодної підказки', ok:()=>S.result && S.result.score===100 && !S.hints},
+];
+let ACH_SEEN = null, LAST_CLOCK = null;
+// Перекидний годинник: цифри, що змінилися, «перекидаються» як на табло
+function flipClock(){
+  const el = document.querySelector('.flip-clock'); if(!el) return; const t = el.getAttribute('aria-label');
+  if(LAST_CLOCK && LAST_CLOCK!==t){ const ds = el.querySelectorAll('.fc-d'), old = LAST_CLOCK.replace(':',''), nw = t.replace(':','');
+    ds.forEach((d,k)=>{ if(old[k]!==nw[k]){ d.dataset.old = old[k]; d.classList.add('flip'); setTimeout(()=>d.classList.remove('flip'), 900); } }); SND.tap(); }
+  LAST_CLOCK = t;
+}
+function achCheck(){
+  if(S.stage==='intro') return;
+  const got = ACH.filter(a=>{ try{ return a.ok(); }catch(e){ return false; } }).map(a=>a.id);
+  if(ACH_SEEN===null){ ACH_SEEN = new Set(got); return; } // перший рендер після завантаження — без анімацій
+  const fresh = got.filter(id=>!ACH_SEEN.has(id)); fresh.forEach(id=>ACH_SEEN.add(id));
+  fresh.forEach((id,k)=>setTimeout(()=>showMedal(ACH.find(a=>a.id===id)), 600 + k*1700));
+}
+function showMedal(a){
+  if(!a) return; const el = document.createElement('div'); el.className = 'medal'; el.setAttribute('role','status');
+  el.innerHTML = `<div class="md-coin"><span>${a.ico}</span></div><div class="md-txt"><small>Нова відзнака</small><b>${esc(a.name)}</b><em>${esc(a.d)}</em></div>`;
+  document.body.appendChild(el); SND.ding(); setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(), 500); }, 3600);
+}
+const viewAch = () => { const got = ACH.filter(a=>{ try{ return a.ok(); }catch(e){ return false; } }).map(a=>a.id);
+  return `<div class="section-h">Відзнаки команди · ${got.length} з ${ACH.length}</div><div class="ach-grid">${ACH.map(a=>`<div class="ach ${got.includes(a.id)?'on':''}" title="${esc(a.d)}"><span>${a.ico}</span><b>${esc(a.name)}</b><small>${esc(a.d)}</small></div>`).join('')}</div>`; };
 // Знайдений доказ «летить» у вкладку «Докази», лічильник підстрибує
 function flyToEvidence(id, from){
   const tab = document.querySelector('[data-tab="evidence"]'); if(!tab || !EV[id]) return;
@@ -1822,7 +1915,7 @@ function viewBar(){
   const c = clock(); const p = players();
   return `<div class="bar"><div class="bar-in">
     <h1>Справа <span>87-1014</span></h1>
-    <div class="stat"><small>${c.date}</small><b>${c.time}</b></div>
+    <div class="stat"><small>${c.date}</small><b class="flip-clock" aria-label="${c.time}">${[...c.time].map(ch=>ch===':'?'<i class="fc-sep">:</i>':`<i class="fc-d">${ch}</i>`).join('')}</b></div>
     <div class="stat hide-sm"><small>Поїздок</small><b>${S.trips}</b></div>
     <div class="stat hide-sm prog" title="Скільки доказів знайдено"><small>Докази</small><b>${evCount()}<span class="muted"> / ${Object.keys(EV).length}</span></b><i style="--p:${Math.round(evCount()/Object.keys(EV).length*100)}%"></i></div>
     <div class="stat turn"><small>Веде команду</small><b>${esc(p[leader()])}${lrole()?` <span class="role-chip">${ROLES[lrole()].name}${ROLES[lrole()].charges?` · ${charges()}`:''}</span>`:''}</b></div>
@@ -1833,7 +1926,7 @@ function viewBar(){
     ${S.stage==='game'&&lrole()==='inf'&&charges()>0&&myTurn()?'<button class="btn" data-act="inform">Подзвонити інформаторові</button>':''}
     ${S.stage==='game'?`<button class="btn ab-btn" data-act="brief" title="Бриф справи" aria-label="Бриф справи">📁<span class="lbl"> Бриф</span></button>
     <button class="btn ab-btn" data-act="abook" title="Адресна книга (клавіша /)" aria-label="Адресна книга">📖<span class="lbl"> Адреси</span></button>
-    <button class="btn" data-act="hint">Підказка (${HINTS.length-S.hints})</button>
+    <button class="btn ab-btn" data-act="hint" aria-label="Підказка">💡<span class="lbl"> Підказка</span> (${HINTS.length-S.hints})</button>
     <button class="btn primary" data-act="accuse">Закрити справу</button>`:''}
     ${S.stage==='result'?'<button class="btn" data-act="newgame">Нова гра</button>':''}
   </div></div>`;
@@ -2190,8 +2283,11 @@ function viewPlace(){
     const P = PEOPLE[pid]; const asked = S.asked[pid]||[];
     const avail = Q[pid].filter(q=>!asked.includes(q.id) && (q.req||[]).every(has));
     const done = Q[pid].filter(q=>asked.includes(q.id));
-    return `<div class="person"><div class="who"><div class="face ${SUSPECT_IDS.has(pid)?'sus-ring':''}">${portrait(pid,48)}</div><div><b>${esc(P.name)}</b><small>${esc(P.role)}${SUSPECT_IDS.has(pid)?' · підозрюваний':''}</small></div></div>
-      <div class="qs">${done.map(qaHTML).join('')}
+    const shown = ((S.shown||{})[pid]||[]).map(e=>{ const r = presentReply(pid,e);
+      return `<div class="qa present ${r.key?'hit':''}" data-pres="${pid}:${e}"><div class="qq">📎 Пред’явлено: «${esc(EV[e]?EV[e].title:e)}»</div><div class="aa">${esc(r.a)}</div></div>`; }).join('');
+    return `<div class="person" data-person="${pid}"><div class="who"><div class="face ${SUSPECT_IDS.has(pid)?'sus-ring':''}">${portrait(pid,48)}</div><div><b>${esc(P.name)}</b><small>${esc(P.role)}${SUSPECT_IDS.has(pid)?' · підозрюваний':''}</small></div>
+      ${evCount() && myTurn() ? `<button class="btn present-btn" data-act="present" data-pid="${pid}" title="Показати доказ і подивитися на реакцію">📎 Пред’явити</button>` : ''}</div>
+      <div class="qs">${done.map(qaHTML).join('')}${shown}
       ${avail.map(q=>`<button class="q ${(q.req&&!S.seenQ[q.id])?'new':''}" data-ask="${pid}:${q.id}">${esc(q.q)}</button>`).join('')}
       ${!avail.length?'<div class="muted" style="font-size:13.5px">Більше питань поки немає. Нові докази можуть відкрити нові.</div>':''}</div></div>`;
   }).join('');
@@ -2257,6 +2353,7 @@ function viewTeam(){
   const inbox = S.inbox.length ? S.inbox.slice().reverse().map(m=>`<div class="log-e"><header><b>${esc(m.title)}</b><span>${m.t}</span></header><p style="margin:8px 0 0">${esc(m.text)}</p></div>`).join('')
     : '<p class="empty" style="padding:8px 0">Повідомлень поки немає. Вони надходитимуть протягом дня: місто живе своїм життям.</p>';
   return `<div class="team-grid">${rows}</div>
+    ${viewAch()}
     <div class="section-h" style="margin-top:28px">Повідомлення за день</div><div class="log">${inbox}</div>`;
 }
 
@@ -2421,6 +2518,45 @@ function viewClarify(id){
     <div class="clar-box">${rows}
       <form class="clar-form" data-clar="${id}"><input name="q" maxlength="80" placeholder="Ключове слово: ім’я, предмет, назва…" autocomplete="off" ${myTurn()?'':'disabled'}><button class="btn" ${myTurn()?'':'disabled'}>Спитати</button></form>
       <small class="muted">${myTurn()?'Спитайте про те, що бачили в доказах або чули від інших. Не кожне слово щось дасть.':'Уточнювати може той, хто зараз веде команду.'}</small></div>`;
+}
+// Пред’явити доказ: ключові пари «людина + доказ» дають особливу реакцію (key — людина нервує, сцена тремтить)
+const PRESENT = {
+  leonard:{ garage_order:{key:1, a:'(Він блідне й ставить чашку повз блюдце.) Колісні арки… Після дощу всі машини брудні, детективе. Це нічого не доводить.'},
+            dry_clean:{key:1, a:'(Пауза.) Я посковзнувся біля машини. Хіба не можна віддати плащ у чистку?'},
+            butt:{a:'Lucky Strike курить пів міста. Моя улюблена марка — і що з того?'},
+            photo_ribbon:{key:1, a:'(Довго дивиться на фото.) Тридцять років… Ми тоді були молоді й думали, що все попереду. (Голос зривається.)'},
+            post_box:{key:1, a:'(Він рвучко підводиться.) Я не зобов’язаний пояснювати, які скриньки орендую. Розмову закінчено.'} },
+  vivian:{ tickets:{a:'(Вона беззвучно плаче.) Лісабон… Він обіцяв мені Лісабон ще десять років тому. І все-таки купив квитки.'},
+           photos:{a:'Так, ми з Семюелем були разом увесь вечір. Рівз знімав нас щопівгодини, я пам’ятаю спалахи.'},
+           note:{a:'Едвард ніколи не писав таких слів. Він не вмів просити пробачення навіть у листах.'} },
+  daniel:{ pawn_ticket:{a:'Так, я заклав батьків годинник. О десятій. Потім пішов у «Сову» й пив до ночі. Це все, клянуся.'},
+           note:{a:'«Вівіан, Деніеле — пробачте»? Батько так ніколи не казав. Він узагалі не вмів пробачатися.'} },
+  rosa:{ note:{a:'Господар ніколи не підписував листи на машинці. Ніколи. Тільки від руки, лівою.'},
+         revolver:{a:'Він тримав його в шухляді під замком. Я жодного разу не бачила, щоб він його діставав.'} },
+  price:{ med_card:{a:'Снодійне я виписав у вересні. І він спав краще, а не гірше. Ознак депресії не було.'},
+          photos:{a:'Бачите час на кадрах? Я весь вечір був у ратуші. Двісті свідків.'} },
+  barlow:{ autopsy:{key:1, a:'Шульга?.. (Він знімає капелюх.) Гаразд. Я поспішив. Пишіть рапорт, я підпишу.'},
+           note:{a:'Записка як записка. Хоча… підпису від руки справді немає.'} },
+  lin:{ revolver:{a:'Відбитків на гачку немає зовсім? Отже, гачок витерли або стріляли в рукавичках. Самогубці рукавичок не вдягають.'},
+        shoes:{a:'Глину з рифлення я можу порівняти з клумбою. Віддайте мені обидва зразки.'} },
+  frank:{ photo_ribbon:{a:'О, відкриття! Я тоді вперше вдягнув цю форму. Пан Ґрейс стояв праворуч, усміхався ширше за всіх.'},
+          garage_order:{a:'Автомайстерня Ковальського? Пан Ґрейс туди їздить, так. Але зазвичай раз на рік.'} },
+  irene:{ ledger:{key:1, a:'Ось вони, вирвані сторінки! Корінці збігаються з датами платежів. Це підтверджує мою записку.'},
+          post_box:{key:1, a:'Скринька 112! Отже, гроші «Норт-Рівер Лінен» забирав сам Ґрейс. Справу можна передавати прокурору.'} },
+  martha:{ shoes:{key:1, a:'Це черевики Леонарда. Уночі він залишив їх на ґанку, хоча завжди ставить у передпокій. (Відводить очі.)'},
+           dry_clean:{a:'Він ніколи сам не возив речі в чистку. Ніколи.'} },
+  aldridge:{ butt:{a:'Такий самий недопалок валявся біля тієї машини. Чоловік у плащі курив, поки стояв біля хвіртки.'} },
+  kaplan:{ pawn_ticket:{a:'Моя квитанція. Я записую час до хвилини, сорок років. О 22:10 хлопець був тут.'} },
+  scully:{ pawn_ticket:{a:'О пів на одинадцяту він приніс мені ці триста доларів. Значить, усе сходиться.'} },
+  reeves:{ photos:{a:'Мої кадри. Годинник камери я звірив з ратушним о восьмій. Помилки бути не може.'} },
+};
+const presentReply = (pid, e) => (PRESENT[pid] && PRESENT[pid][e]) || {a: SUSPECT_IDS.has(pid) ? '(Знизує плечима.) Не розумію, до чого тут це.' : 'Вибачте, мені це нічого не каже.'};
+function openPresent(pid){
+  const list = S.have.filter(f=>EV[f]), done = (S.shown||{})[pid]||[];
+  openModal('Пред’явити доказ', 'Допит · ' + PEOPLE[pid].name, `<div class="pres-head">${portrait(pid,64)}<p>Оберіть, що показати. Реакція людини може сказати більше за слова.</p></div>
+    <div class="pres-grid">${list.map((e,i)=>`<button class="pres-card ev-${EV_KIND[EV[e].kind]||'doc'} ${done.includes(e)?'used':''}" data-act="presentgo" data-pid="${pid}" data-e="${e}" style="--i:${i}" ${done.includes(e)?'disabled':''}>
+      <span class="k">${esc(EV[e].kind)}</span><b>${esc(EV[e].title)}</b>${done.includes(e)?'<small>уже показували</small>':''}</button>`).join('')}</div>`);
+  const bg = document.querySelector('#modal-root .modal-bg'); if(bg) bg.classList.add('pres-anim');
 }
 const normQ = s => String(s||'').toLowerCase().replace(/[’'ʼ`«»"]/g,'').replace(/ґ/g,'г').trim();
 // Яку пару пропонувати першою (лише підказка в списку, вибір за гравцями)
@@ -2874,6 +3010,9 @@ function applyAction(a){
       S.answers = ans; S.attempts=(S.attempts||0)+1; S.result={score:ACCUSE.filter(q=>ans[q.id]===q.correct).length*25}; S.stage='result'; return true; }
     case 'newgame': { const team=S.team, applied=S.applied; S=Object.assign(fresh(), {team, applied, tab:S.tab}); return true; }
     case 'notes': S.notes = String(a.text||'').slice(0,20000); return true;
+    case 'present': { // пред’явили доказ людині на цьому місці
+      if(S.stage!=='game' || !PEOPLE[a.pid] || !LOC[S.cur].people.includes(a.pid) || !EV[a.e] || !has(a.e)) return false;
+      S.shown = S.shown||{}; const d = (S.shown[a.pid] = S.shown[a.pid]||[]); if(d.includes(a.e)) return false; d.push(a.e); return true; }
     case 'clarify': { // уточнення в місці: шукаємо ключове слово серед підготовлених відповідей
       if(S.stage!=='game' || a.l!==S.cur || !CLARIFY[a.l]) return false;
       const q = String(a.q||'').slice(0,80), nq = normQ(q); if(nq.length<2) return false;
@@ -3160,6 +3299,8 @@ document.addEventListener('click', e=>{
   if(act==='add'){ syncTeam(); const tm=LOCAL.teamDraft||S.team; tm.push(''); LOCAL.teamDraft=tm; if(NET.mode!=='online') S.team=tm; render(); return; }
   if(act==='rm'){ syncTeam(); const tm=LOCAL.teamDraft||S.team; tm.splice(+t.dataset.i,1); LOCAL.teamDraft=tm; if(NET.mode!=='online') S.team=tm; render(); return; }
   if(act==='start'){ syncTeam(); const team=(LOCAL.teamDraft||S.team).map((n,i)=>String(n).trim()||('Детектив '+(i+1))); LOCAL.teamDraft=null; dispatch({t:'start', team}); return; }
+  if(act==='present'){ SND.paper(); openPresent(t.dataset.pid); return; }
+  if(act==='presentgo'){ const pid=t.dataset.pid, e=t.dataset.e; closeModal(); JUST.present = pid+':'+e; dispatch({t:'present', pid, e}); return; }
   if(act==='abook'){ SND.paper(); openAddressBook(); return; }
   if(act==='brief'){ openBrief(); return; }
   if(act==='replayclip'){ closeModal(); playPrologue(); return; }
