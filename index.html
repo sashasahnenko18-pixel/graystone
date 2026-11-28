@@ -615,6 +615,39 @@ html,body{background:
   .acc-foot .stamp-btn{width:100%}
 }
 @media (prefers-reduced-motion:reduce){.flash{display:none}.paper-np,.returned,.np-stamp,.ret-stamp,.acc-stamp{animation:none}}
+/* ---------- Значки на мапі ---------- */
+.pin .dot.ico{fill:#120d06;stroke:var(--amber);stroke-width:2.5}
+.pin-ico{font:700 13px var(--f-body);fill:var(--amber);pointer-events:none}
+.pin.visited .dot.ico{fill:var(--amber);stroke:#fff3dc}
+.pin.visited .pin-ico{fill:#1a1206}
+.pin.sel .dot.ico{stroke:#fff}
+.pin.cur .dot.ico{filter:drop-shadow(0 0 6px rgba(232,161,58,.9))}
+/* ---------- Порівняння ---------- */
+.cmp-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.cmp-bar select{flex:1;min-width:160px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit}
+.modal.wide{width:min(1180px,100%)}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.cmp-grid section{min-width:0}
+.cmp-grid h3{font-size:19px;margin:4px 0 10px}
+@media (max-width:760px){.cmp-grid{grid-template-columns:1fr}}
+/* ---------- Хронологія ---------- */
+.tl-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.tl-head h2{font-size:30px;text-transform:uppercase;margin-top:4px}
+.tl{list-style:none;margin:0;padding:0;position:relative;max-width:820px}
+.tl::before{content:"";position:absolute;left:86px;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,var(--amber-dim),#3a2a14 60%,transparent)}
+.tl li{display:grid;grid-template-columns:70px 32px 1fr;align-items:start;margin-bottom:14px;animation:rise .35s ease both}
+.tl time{font-family:var(--f-type);color:var(--amber);font-size:15px;text-align:right;padding-top:12px;text-shadow:0 0 10px rgba(232,161,58,.4)}
+.tl-dot{width:12px;height:12px;border-radius:50%;background:var(--ink);border:2px solid var(--amber);margin:15px auto 0;position:relative;z-index:1;box-shadow:0 0 10px rgba(232,161,58,.5)}
+.tl li.sus .tl-dot{border-color:var(--stamp);box-shadow:0 0 10px rgba(184,67,47,.6)}
+.tl-card{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+.tl li.sus .tl-card{border-left:3px solid var(--stamp)}
+.tl-card p{margin:0;font-size:14.5px}
+.tl-card small{color:var(--muted);font-size:12px}
+.tl-card .portrait{flex:none}
+.tl-ico{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--panel-2);color:var(--amber);font-weight:700}
+.tl li.unk{opacity:.55}.tl li.unk .tl-card{border-style:dashed}.tl li.unk time{color:var(--muted);text-shadow:none}
+@media (max-width:600px){ .tl::before{left:56px} .tl li{grid-template-columns:46px 22px 1fr} .tl time{font-size:12.5px} }
+@media (prefers-reduced-motion:reduce){.tl li{animation:none}}
 /* ---------- Кнопка звуку ---------- */
 .snd-box{display:inline-flex;align-items:center;gap:10px;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:4px 12px 4px 4px;transition:border-color .15s,box-shadow .15s}
 .snd-box.on{border-color:var(--amber-dim);box-shadow:0 0 14px -4px rgba(232,161,58,.6)}
@@ -1365,13 +1398,14 @@ function viewBar(){
 }
 
 function viewTabs(){
-  const t = [['city','Місто'],['evidence','Докази',evCount()],['log','Допити',S.log.length],['suspects','Підозрювані'],['team','Команда'],['notes','Нотатник']];
+  const t = [['city','Місто'],['evidence','Докази',evCount()],['log','Допити',S.log.length],['timeline','Хронологія',TIMELINE.filter(tlKnown).length],['suspects','Підозрювані'],['team','Команда'],['notes','Нотатник']];
   return `<div class="tabs" role="tablist">${t.map(([id,l,n])=>`<button class="tab" role="tab" aria-selected="${S.tab===id}" data-tab="${id}">${l}${n!==undefined?`<span class="n">${n}</span>`:''}</button>`).join('')}</div>`;
 }
 function viewTab(){
   switch(S.tab){
     case 'evidence': return viewEvidence();
     case 'log': return viewLog();
+    case 'timeline': return viewTimeline();
     case 'suspects': return viewSuspects();
     case 'team': return viewTeam();
     case 'notes': return `<label class="section-h" for="notes">Спільний нотатник команди</label><textarea id="notes" class="notes" placeholder="Версії, час, суперечності…" ${NET.mode==='online'&&NET.canWrite===false?'readonly':''}>${esc(S.notes)}</textarea>${NET.mode==='online'?`<p class="muted" style="font-size:13px">${NET.canWrite===false?'Нотатник у вас лише для читання: редагувати його можуть гравці з правом запису.':'Нотатник спільний: його бачать і редагують усі телефони в кімнаті.'}</p>`:''}`;
@@ -1565,6 +1599,8 @@ function clampView(){
   VIEW.w = Math.max(220, Math.min(MAP_W, VIEW.w)); const h = VIEW.w*MAP_H/MAP_W;
   VIEW.x = Math.max(0, Math.min(MAP_W-VIEW.w, VIEW.x)); VIEW.y = Math.max(0, Math.min(MAP_H-h, VIEW.y));
 }
+// Значки ключових місць (прості символи, що є в більшості шрифтів)
+const PIN_ICON = {police:'★', house:'⌂', garden:'✿', morgue:'✚', hotel:'H', fox:'$', hall:'♜', daniel:'☗', bar:'♪', pawn:'¤', grace:'⌂', clinic:'+'};
 function pinHTML(id, L){
   const minor = !!L.minor;
   const cls = ['pin', minor?'minor':'major', S.visited[id]?'visited':'', S.sel===id?'sel':'', S.cur===id?'cur':'', S.tips.includes(id)&&!S.visited[id]?'tip':''].join(' ');
@@ -1580,7 +1616,9 @@ function pinHTML(id, L){
   return `<g class="${cls}" data-pin="${id}" data-x="${L.x}" data-y="${L.y}" transform="translate(${L.x} ${L.y}) scale(${pinScale().toFixed(3)})" tabindex="0" role="button" aria-label="${esc(L.name)}">
     <circle r="${minor?16:26}" fill="transparent"/>
     ${S.cur===id?'<circle class="ring" r="11"/>':''}
-    <circle class="halo" r="${minor?9:14}"/><circle class="dot" r="${minor?5:8}"/><circle class="core" r="${minor?2:3}"/>
+    <circle class="halo" r="${minor?9:15}"/>${!minor && PIN_ICON[id]
+      ? `<circle class="dot ico" r="11"/><text class="pin-ico" y="4.2" text-anchor="middle">${PIN_ICON[id]}</text>`
+      : `<circle class="dot" r="${minor?5:8}"/><circle class="core" r="${minor?2:3}"/>`}
     <rect class="lbl-bg" rx="6"/><text class="lbl" x="${tx}" y="${ty}" text-anchor="${anchor}">${esc(L.name)}</text>${avs}${tip}</g>`;
 }
 function mapSVG(){
@@ -1619,7 +1657,7 @@ function focusPin(id){ // наблизити до місця, якщо воно 
 // Підкладки під підписи: міряємо текст після рендеру
 function fitLabels(){
   document.querySelectorAll('.pin').forEach(g=>{
-    const t=g.querySelector('text'), r=g.querySelector('.lbl-bg'); if(!t||!r) return;
+    const t=g.querySelector('text.lbl'), r=g.querySelector('.lbl-bg'); if(!t||!r) return;
     try{ const b=t.getBBox(); r.setAttribute('x',b.x-8); r.setAttribute('y',b.y-4); r.setAttribute('width',b.width+16); r.setAttribute('height',b.height+8); }catch(e){}
   });
 }
@@ -1874,8 +1912,51 @@ function openEvidence(id){
     else if(lrole()==='lab' && charges()>0 && myTurn()) extra = `<button class="btn lab-btn" data-act="lab" data-id="${id}">Віддати на лабораторний аналіз (лишилось ${charges()})</button>`;
     else extra = `<div class="doc-cap">Цей доказ можна дослідити в лабораторії. Це вміє Криміналіст, коли веде команду.</div>`;
   }
+  // Порівняння: покласти поруч з іншим знайденим доказом
+  const others = S.have.filter(f=>EV[f] && f!==id);
+  if(others.length) extra += `<div class="cmp-bar"><label for="cmp-with">Порівняти поруч з</label><select id="cmp-with">${others.map(o=>`<option value="${o}" ${COMPARE_HINT[id]===o?'selected':''}>${esc(EV[o].title)}</option>`).join('')}</select><button class="btn" data-act="compare" data-id="${id}">⇄ Порівняти</button></div>`;
   SND.paper();
   openModal(E.title, E.kind, E.body()+extra);
+}
+// Яку пару пропонувати першою (лише підказка в списку, вибір за гравцями)
+const COMPARE_HINT = {note:'home_sample', home_sample:'note', hotel_sample:'note', hotel_memo:'note', footprints:'shoes', shoes:'footprints', butt:'ashtray', ashtray:'butt', revolver:'autopsy', autopsy:'revolver', photo_ribbon:'autopsy'};
+function openCompare(a, b){
+  if(!EV[a] || !EV[b] || !has(a) || !has(b)) return;
+  SND.paper();
+  openModal('Порівняння доказів', 'Два документи поруч', `<div class="cmp-grid">${[a,b].map(id=>`<section><div class="eyebrow">${esc(EV[id].kind)} · ${esc(LOC[EV[id].loc].name)}</div><h3>${esc(EV[id].title)}</h3>${EV[id].body()}</section>`).join('')}</div>
+    <p class="doc-cap">Шукайте розбіжності: шрифт, час, деталі, яких не має бути.</p>`);
+  const m = document.querySelector('.modal'); if(m) m.classList.add('wide');
+}
+
+// Хронологія вечора 14 жовтня: події з’являються, коли команда про них дізнається
+// need — докази/прапорці (has) або питання «q:<pid>:<qid>», будь-що з переліку
+const TIMELINE = [
+  {t:'18:12', who:null, src:'Роздруківка дзвінків', text:'Голловею дзвонять з оргкомітету балу в ратуші.', need:['phone_log']},
+  {t:'21:00', who:'daniel', src:'Роза Мендес', text:'Приходить Деніел. Батько й син сваряться через гроші.', need:['q:rosa:r2','q:barlow:b2']},
+  {t:'21:05', who:'leonard', src:'Роздруківка дзвінків', text:'Голловей дзвонить у готель «Меріґолд», у кабінет керівного партнера. Розмова 4 хв.', need:['phone_log']},
+  {t:'21:05', who:'daniel', src:'Деніел Голловей', text:'Деніел чує, як батько кричить у слухавку: «Ти думав, я не помічу, Лео?»', need:['f_leo_call']},
+  {t:'21:15', who:'irene', src:'Ірен Фокс', text:'Голловей дзвонить аудиторці: «Він знає. Завтра о дев’ятій усе скінчиться».', need:['f_leo_knew']},
+  {t:'21:30', who:'daniel', src:'Роза Мендес', text:'Деніел іде через парадні двері, грюкнувши ними.', need:['q:rosa:r2']},
+  {t:'21:47', who:'vivian', src:'Плівка фотографа', text:'Вівіан і доктор Прайс на балу в ратуші. Далі вони в кадрі о 22:31, 22:56, 23:18 і 00:14.', need:['photos']},
+  {t:'22:10', who:'daniel', src:'Квитанція ломбарду', text:'Деніел закладає золотий годинник у ломбарді Каплана.', need:['pawn_ticket']},
+  {t:'22:15', who:'leonard', src:'Швейцар Френк', text:'Ґрейс виходить з готелю, сідає в зелений «Б’юїк»: «Я додому, Френку».', need:['f_left']},
+  {t:'22:30', who:'daniel', src:'Нед Скаллі', text:'Деніел приходить у «Синю сову» і п’є біля стійки до другої ночі.', need:['q:scully:s1']},
+  {t:'22:40', who:null, src:'Висновок судмедекспертки', text:'Початок проміжку, коли настала смерть (до 23:20).', need:['autopsy']},
+  {t:'22:50', who:'aldridge', src:'Місіс Олдрідж', text:'Біля хвіртки машина з вимкненими фарами. Чоловік у світлому плащі заходить у сад.', need:['f_car']},
+  {t:'~23:00', who:null, src:'Свідки', text:'Ляскіт, схожий на вихлоп глушника. Ймовірно, постріл.', need:['f_car','q:rosa:r1']},
+  {t:'23:10', who:'aldridge', src:'Місіс Олдрідж', text:'Машина від’їжджає в бік річки.', need:['f_car']},
+  {t:'23:35', who:'leonard', src:'Швейцар Френк', text:'Ґрейс повертається до готелю: плащ мокрий, штани в багнюці до колін.', need:['f_back']},
+  {t:'23:40', who:'rosa', src:'Роза Мендес', text:'Економка несе чай і знаходить господаря мертвим. Двері в сад прочинені.', need:['police_report','q:rosa:r1']},
+  {t:'23:44', who:'barlow', src:'Протокол огляду', text:'Виклик поліції.', need:['police_report']},
+];
+const tlKnown = e => e.need.some(n=>{ if(n.startsWith('q:')){ const [,p,q]=n.split(':'); return (S.asked[p]||[]).includes(q); } return has(n); });
+function viewTimeline(){
+  const known = TIMELINE.filter(tlKnown), hidden = TIMELINE.length - known.length;
+  if(!known.length) return '<p class="empty">Хронологія порожня. Допитуйте свідків і збирайте документи — кожна подія вечора 14 жовтня з часом ляже сюди.</p>';
+  return `<div class="tl-head"><div><div class="eyebrow">Вечір 14 жовтня 1987</div><h2>Хронологія</h2></div><span class="muted">Відомо ${known.length} з ${TIMELINE.length} подій</span></div>
+  <ol class="tl">${known.map(e=>`<li class="${e.who&&SUSPECT_IDS.has(e.who)?'sus':''}"><time>${e.t}</time><span class="tl-dot"></span>
+    <div class="tl-card">${e.who?portrait(e.who,34):'<span class="tl-ico">✦</span>'}<div><p>${esc(e.text)}</p><small>Джерело: ${esc(e.src)}</small></div></div></li>`).join('')}
+  ${hidden?`<li class="unk"><time>??:??</time><span class="tl-dot"></span><div class="tl-card"><span class="tl-ico">?</span><div><p>Ще ${hidden} ${hidden===1?'подія':hidden<5?'події':'подій'} вечора вам невідомі.</p><small>Шукайте свідків і документи</small></div></div></li>`:''}</ol>`;
 }
 // Новини, які мають побачити всі телефони, лягають у S.inbox і спливають у кожного
 function pushNews(title, text, kind){ S.inbox.push({title, text, kind:kind||'news', t:clock().time, n:S.inbox.length+1}); }
@@ -2302,6 +2383,7 @@ document.addEventListener('click', e=>{
   if(act==='add'){ syncTeam(); const tm=LOCAL.teamDraft||S.team; tm.push(''); LOCAL.teamDraft=tm; if(NET.mode!=='online') S.team=tm; render(); return; }
   if(act==='rm'){ syncTeam(); const tm=LOCAL.teamDraft||S.team; tm.splice(+t.dataset.i,1); LOCAL.teamDraft=tm; if(NET.mode!=='online') S.team=tm; render(); return; }
   if(act==='start'){ syncTeam(); const team=(LOCAL.teamDraft||S.team).map((n,i)=>String(n).trim()||('Детектив '+(i+1))); LOCAL.teamDraft=null; dispatch({t:'start', team}); return; }
+  if(act==='compare'){ const w = document.getElementById('cmp-with'); if(w) openCompare(t.dataset.id, w.value); return; }
   if(act==='dock'){ PLACE_OPEN = !PLACE_OPEN; render(); return; }
   if(act==='snd'){ SND.toggle(); document.querySelectorAll('.snd-box').forEach(b=>b.outerHTML=sndBtn()); return; }
   if(act==='go'){ if(!myTurn() || !S.sel) return; const from=S.cur, to=S.sel, min=travelMin(from,to), t0=START_MIN+S.time;
