@@ -289,6 +289,21 @@ h1,h2,h3{font-family:var(--f-display);font-weight:500;letter-spacing:.01em;text-
 .qa{border-left:2px solid var(--amber-dim);padding:2px 0 2px 12px}
 .qa .qq{color:var(--muted);font-size:13.5px}
 .qa .aa{margin-top:3px}
+/* Озвучка відповіді: кнопка-еквалайзер у куті репліки */
+.qa.vo{position:relative;padding-right:44px}
+.vo-btn{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--panel-2);display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:0 0 9px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.vo-btn i{display:block;width:3px;height:5px;border-radius:1px;background:var(--muted);transition:background .15s}
+.vo-btn i:nth-child(2){height:9px}.vo-btn i:nth-child(3){height:6px}
+.vo-btn:hover{border-color:var(--amber-dim)}.vo-btn:hover i{background:var(--amber)}
+.vo-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.vo-btn.playing{border-color:var(--amber);box-shadow:0 0 10px rgba(232,161,58,.45)}
+.vo-btn.playing i{background:var(--amber);animation:voEq .5s ease-in-out infinite alternate}
+.vo-btn.playing i:nth-child(2){animation-delay:-.2s}.vo-btn.playing i:nth-child(3){animation-delay:-.35s}
+@keyframes voEq{from{height:3px}to{height:12px}}
+.vo-toggle{background:none;border:0;border-left:1px solid var(--line);padding:5px 8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.vo-toggle.on{color:var(--amber)}
+@media (max-width:600px){.vo-toggle .lbl{display:none}}
+@media (prefers-reduced-motion:reduce){.vo-btn.playing i{animation:none;height:10px}}
 .travel{display:flex;flex-direction:column;gap:14px}
 .travel .cost{font-family:var(--f-display);font-size:18px}
 .travel .cost b{color:var(--amber)}
@@ -1878,6 +1893,7 @@ const JUST = {psy:null, lab:null, found:null, present:null};
 function justEffects(){
   if(JUST.present){ const el = document.querySelector(`.qa.present[data-pres="${JUST.present}"]`); const [pid] = JUST.present.split(':'); JUST.present = null;
     if(el){ el.classList.add('pres-new'); el.scrollIntoView({block:'nearest', behavior:'smooth'}); SND.whoosh();
+      const vb = el.querySelector('.vo-btn'); if(vb) setTimeout(()=>DVO.play(vb.dataset.vo), 450);
       if(el.classList.contains('hit')){ const face = document.querySelector(`.person[data-person="${pid}"] .face`); if(face){ face.classList.add('nervous'); setTimeout(()=>face.classList.remove('nervous'), 1600); } setTimeout(()=>SND.stamp(), 500); } } }
   if(JUST.psy){ const c = document.querySelector(`.qa[data-qid="${JUST.psy}"] .verdict-chip`); JUST.psy = null;
     if(c){ c.classList.add('psy-stamp'); setTimeout(()=>SND.stamp(), 250); } }
@@ -1939,7 +1955,7 @@ function flyToEvidence(id, from){
 let TYPE_Q = null, TYPE_T = null;
 function typeAnswer(){
   if(!TYPE_Q) return;
-  const el = document.querySelector(`.qa[data-qid="${TYPE_Q}"] .aa`); TYPE_Q = null;
+  const el = document.querySelector(`.qa[data-qid="${TYPE_Q}"] .aa`); if(el) DVO.play('q_'+TYPE_Q); TYPE_Q = null;
   if(!el || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   const full = el.textContent; let i = 0; clearInterval(TYPE_T);
   el.textContent = ''; el.classList.add('typing');
@@ -2372,14 +2388,15 @@ function viewPlace(){
     const j = S.judged[q.id];
     const badge = j ? `<span class="verdict-chip ${LIES.has(q.id)?'lie':'truth'}">${LIES.has(q.id)?'Психолог: бреше або викручується':'Психолог: каже правду'}</span>`
       : canPsy ? `<button class="psy-btn" data-psy="${q.id}">Оцінити щирість (лишилось ${charges()})</button>` : '';
-    return `<div class="qa" data-qid="${q.id}"><div class="qq">— ${esc(q.q)}</div><div class="aa">${esc(q.a)}</div>${badge}</div>`;
+    return `<div class="qa vo" data-qid="${q.id}">${voBtn('q_'+q.id)}<div class="qq">— ${esc(q.q)}</div><div class="aa">${esc(q.a)}</div>${badge}</div>`;
   };
   const people = L.people.map(pid=>{
     const P = PEOPLE[pid]; const asked = S.asked[pid]||[];
     const avail = Q[pid].filter(q=>!asked.includes(q.id) && (q.req||[]).every(has));
     const done = Q[pid].filter(q=>asked.includes(q.id));
     const shown = ((S.shown||{})[pid]||[]).map(e=>{ const r = presentReply(pid,e);
-      return `<div class="qa present ${r.key?'hit':''}" data-pres="${pid}:${e}"><div class="qq">📎 Пред’явлено: «${esc(EV[e]?EV[e].title:e)}»</div><div class="aa">${esc(r.a)}</div></div>`; }).join('');
+      const vk = PRESENT[pid] && PRESENT[pid][e] ? voBtn('p_'+pid+'_'+e) : '';
+      return `<div class="qa present ${r.key?'hit':''} ${vk?'vo':''}" data-pres="${pid}:${e}">${vk}<div class="qq">📎 Пред’явлено: «${esc(EV[e]?EV[e].title:e)}»</div><div class="aa">${esc(r.a)}</div></div>`; }).join('');
     return `<div class="person" data-person="${pid}"><div class="who"><div class="face ${SUSPECT_IDS.has(pid)?'sus-ring':''}">${portrait(pid,48)}</div><div><b>${esc(P.name)}</b><small>${esc(P.role)}${SUSPECT_IDS.has(pid)?' · підозрюваний':''}</small></div>
       ${evCount() && myTurn() ? `<button class="btn present-btn" data-act="present" data-pid="${pid}" title="Показати доказ і подивитися на реакцію">📎 Пред’явити</button>` : ''}</div>
       <div class="qs">${done.map(qaHTML).join('')}${shown}
@@ -2424,7 +2441,7 @@ function viewEvidence(){
 }
 function viewLog(){
   if(!S.log.length) return '<p class="empty">Тут будуть усі відповіді свідків і підозрюваних у порядку допиту.</p>';
-  return `<div class="log">${S.log.slice().reverse().map(e=>{const q=Q[e.p].find(x=>x.id===e.q);return `<div class="log-e"><header><b class="log-who">${portrait(e.p,28)}${esc(PEOPLE[e.p].name)}</b><span>${esc(LOC[e.l].name)} · ${e.t}</span></header><div class="qa" style="margin-top:8px"><div class="qq">— ${esc(q.q)}</div><div class="aa">${esc(q.a)}</div></div></div>`}).join('')}</div>`;
+  return `<div class="log">${S.log.slice().reverse().map(e=>{const q=Q[e.p].find(x=>x.id===e.q);return `<div class="log-e"><header><b class="log-who">${portrait(e.p,28)}${esc(PEOPLE[e.p].name)}</b><span>${esc(LOC[e.l].name)} · ${e.t}</span></header><div class="qa vo" style="margin-top:8px">${voBtn('q_'+q.id)}<div class="qq">— ${esc(q.q)}</div><div class="aa">${esc(q.a)}</div></div></div>`}).join('')}</div>`;
 }
 function votersOf(sid){ const p=players(); return Object.entries(S.votes).filter(([i,v])=>v===sid && +i<p.length).map(([i])=>p[+i]); }
 function viewSuspects(){
@@ -2621,7 +2638,7 @@ function viewClarify(id){
   if(!CLARIFY[id]) return '';
   const done = (S.clar||{})[id]||[], total = CLARIFY[id].length, got = done.filter(d=>d.i>=0).length;
   const rows = done.map(d=>{ const c = d.i>=0 ? CLARIFY[id][d.i] : null;
-    return `<div class="qa clar ${c?'':'miss'}"><div class="qq">— Уточнення: «${esc(d.q)}»</div><div class="aa">${c?esc(c.a):'На це тут нічого не можуть сказати.'}</div></div>`; }).join('');
+    return `<div class="qa clar ${c?'vo':'miss'}">${c?voBtn('c_'+id+'_'+d.i):''}<div class="qq">— Уточнення: «${esc(d.q)}»</div><div class="aa">${c?esc(c.a):'На це тут нічого не можуть сказати.'}</div></div>`; }).join('');
   return `<div class="section-h">Уточнити <span class="ab-n">${got} / ${total}</span></div>
     <div class="clar-box">${rows}
       <form class="clar-form" data-clar="${id}"><input name="q" maxlength="80" placeholder="Ключове слово: ім’я, предмет, назва…" autocomplete="off" ${myTurn()?'':'disabled'}><button class="btn" ${myTurn()?'':'disabled'}>Спитати</button></form>
@@ -2794,6 +2811,25 @@ const VOICE = { v:null, ready:false, pick(){ if(!('speechSynthesis' in window)) 
   say(t, low){ if(!this.ready) this.pick(); if(!this.v || CLIP_MUTED) return; try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[«»]/g,'')); u.voice=this.v; u.lang=this.v.lang; u.rate=.98; u.pitch=low?.75:.95; u.volume=.95; speechSynthesis.speak(u); }catch(e){} },
   stop(){ try{ speechSynthesis.cancel(); }catch(e){} } };
 if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => VOICE.pick();
+/* ---------- Озвучка діалогів: файли voice/<ключ>.mp3 поруч зі сторінкою (q_ питання, c_ уточнення, p_ пред’явлення) ---------- */
+const DVO_SRC = ['voice/', 'https://sashasahnenko18-pixel.github.io/graystone/voice/']; // поруч зі сторінкою, а якщо там немає — з GitHub Pages
+const DVO = {
+  on: (()=>{ try{ return localStorage.getItem('gs-vo')!=='0'; }catch(e){ return true; } })(),
+  a:null, key:null,
+  toggle(){ this.on = !this.on; try{ localStorage.setItem('gs-vo', this.on?'1':'0'); }catch(e){} if(!this.on) this.stop(); },
+  duck(on){ if(SND.ctx && SND.mus) SND.mus.gain.setTargetAtTime(on?.18:.55, SND.ctx.currentTime, .25); },
+  mark(){ document.querySelectorAll('.vo-btn').forEach(b=>{ const p = b.dataset.vo===this.key; b.classList.toggle('playing', p); b.setAttribute('aria-label', p?'Зупинити':'Прослухати'); }); },
+  stop(){ if(this.a){ this.a.onended = this.a.onerror = null; this.a.pause(); this.a = null; } if(this.key){ this.key = null; this.duck(false); this.mark(); } },
+  // force — гравець сам натиснув ▶ (грає навіть з вимкненою автоозвучкою; повторне натискання зупиняє)
+  play(key, force){ if(!key || (!this.on && !force)) return;
+    if(force && this.key===key){ this.stop(); return; }
+    this.stop(); const a = new Audio(); a.volume = Math.min(1, SND.vol*1.25);
+    this.a = a; this.key = key; this.mark(); this.duck(true);
+    const end = () => { if(this.a===a) this.stop(); };
+    let i = 0; const next = () => { if(this.a!==a) return; const base = DVO_SRC[i++]; if(base===undefined){ end(); return; } a.src = base+key+'.mp3'; a.play().catch(e=>{ if(e && e.name==='NotAllowedError') end(); }); };
+    a.onended = end; a.onerror = next; next(); }
+};
+const voBtn = key => `<button class="vo-btn ${DVO.key===key?'playing':''}" data-vo="${key}" aria-label="Прослухати" title="Прослухати відповідь"><i></i><i></i><i></i></button>`;
 let CLIP_MUTED = false;
 // Обробка голосу під сцену: «phone» — телефонна лінія (вузька смуга, легкий хрип), «room» — кабінет з луною, «street» — вулиця під дощем
 function voiceFx(a, kind){
@@ -2815,6 +2851,7 @@ function voiceFx(a, kind){
   g.connect(SND.out);
 }
 function playClip(scenes, onDone){
+  DVO.stop();
   const old = document.querySelector('.clip'); if(old) old.remove();
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   SND.clipStart();
@@ -3094,6 +3131,7 @@ const SND = {
 // Якщо звук було ввімкнено раніше — запускаємо після першого дотику (вимога браузерів)
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev, function once(){ if(SND.on && !SND.timer) SND.start(); document.removeEventListener(ev, once); }, {once:true}));
 const sndBtn = () => `<div class="snd-box ${SND.on?'on':''}"><button class="snd-btn" data-act="snd" aria-pressed="${SND.on}" aria-label="Музика й звуки" title="Музика й звуки">♪<span class="lbl"> ${SND.on?'Звук':'Без звуку'}</span></button>`+
+  `<button class="vo-toggle ${DVO.on?'on':''}" data-act="vo" aria-pressed="${DVO.on}" title="${DVO.on?'Озвучка діалогів увімкнена: персонажі відповідають голосом':'Озвучка діалогів вимкнена: лише текст'}" aria-label="Озвучка діалогів">🗣<span class="lbl"> ${DVO.on?'Голоси':'Без голосів'}</span></button>`+
   `<input type="range" class="snd-vol" min="0" max="100" step="1" value="${Math.round(SND.vol*100)}" aria-label="Гучність" title="Гучність" style="--v:${Math.round(SND.vol*100)}%"></div>`;
 
 // Заставка поїздки: нічна дорога, фари, годинник біжить від часу виїзду до часу прибуття
@@ -3421,6 +3459,7 @@ function selectPin(id){
 }
 document.addEventListener('click', e=>{
   if(DRAGGED){ DRAGGED=false; if(e.target.closest('.map-svg')) return; }
+  const vb = e.target.closest('.vo-btn'); if(vb){ e.stopPropagation(); DVO.play(vb.dataset.vo, true); return; }
   const t = e.target.closest('[data-act],[data-tab],[data-pin],[data-item],[data-ask],[data-ev],[data-psy],[data-vote],[data-me],[data-pick]');
   if(!t) return;
   if(t.dataset.me!==undefined){ const v=+t.dataset.me; NET.me = v<0 ? -1 : v; lsSet('gs-me-'+NET.code, String(NET.me)); pushPresence(); closeModal(); render(); return; }
@@ -3463,8 +3502,9 @@ document.addEventListener('click', e=>{
   if(act==='compare'){ const w = document.getElementById('cmp-with'); if(w) openCompare(t.dataset.id, w.value); return; }
   if(act==='dock'){ PLACE_OPEN = !PLACE_OPEN; render(); return; }
   if(act==='snd'){ SND.toggle(); document.querySelectorAll('.snd-box').forEach(b=>b.outerHTML=sndBtn()); return; }
+  if(act==='vo'){ DVO.toggle(); SND.tap(); document.querySelectorAll('.snd-box').forEach(b=>b.outerHTML=sndBtn()); toast(DVO.on?'Персонажі відповідають голосом':'Озвучку вимкнено, лише текст'); return; }
   if(act==='go'){ if(!myTurn() || !S.sel) return; const from=S.cur, to=S.sel, min=travelMin(from,to), t0=START_MIN+S.time;
-    SND.car(); showTravel(from, to, min, t0); dispatch({t:'go', to}); return; }
+    DVO.stop(); SND.car(); showTravel(from, to, min, t0); dispatch({t:'go', to}); return; }
   if(act==='stay'){ S.sel=null; render(); return; }
   if(act==='hint'){ dispatch({t:'hint'}); return; }
   if(act==='accuse'){ dispatch({t:'toAccuse'}); return; }
@@ -3511,7 +3551,7 @@ document.addEventListener('submit', e=>{
   e.preventDefault(); const q = f.q.value.trim(); if(q.length<2 || !myTurn()) return;
   const l = f.dataset.clar, before = ((S.clar||{})[l]||[]).length;
   SND.key(); dispatch({t:'clarify', l, q});
-  setTimeout(()=>{ const n = document.querySelectorAll('.place-dock .clar').length; if(n===before) toast('Про це вже питали.'); const last=[...document.querySelectorAll('.place-dock .clar .aa')].pop(); if(last && n>before) last.scrollIntoView({block:'nearest'}); }, 400);
+  setTimeout(()=>{ const n = document.querySelectorAll('.place-dock .clar').length; if(n===before) toast('Про це вже питали.'); const last=[...document.querySelectorAll('.place-dock .clar .aa')].pop(); if(last && n>before){ last.scrollIntoView({block:'nearest'}); const vb = last.parentNode.querySelector('.vo-btn'); if(vb) DVO.play(vb.dataset.vo); } }, 400);
 });
 document.addEventListener('keydown', e=>{
   if(e.key==='/' && S.stage==='game' && !$('#modal-root').innerHTML && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){ e.preventDefault(); openAddressBook(); return; }
