@@ -907,6 +907,32 @@ html,body{background:
 .big-clock .m{width:4px;height:34%;margin-left:-2px;transform:rotate(150deg);animation:tick 5s steps(30) forwards}
 @keyframes tick{from{transform:rotate(150deg)}to{transform:rotate(180deg)}}
 .big-clock span{position:absolute;left:50%;top:66%;transform:translateX(-50%);font:700 16px var(--f-type);color:#b8231c}
+/* ---------- Ліміт часу й штрафи ---------- */
+.limit-box{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.limit-box label{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.1em;font-size:12px}
+.limit-opts{display:flex;flex-wrap:wrap;gap:6px}
+.limit-opts button{background:#fffaf0;border:1px solid #c9bb9c;border-radius:16px;padding:5px 12px;color:var(--paper-ink);font-size:13px}
+.limit-opts button.on{background:var(--paper-ink);color:#f3ecda;border-color:var(--paper-ink)}
+.limit-box small{font-size:12px;color:#6a5c46}
+.stat.timer b{font-family:var(--f-type);font-weight:700;letter-spacing:.04em;color:#cfe0f0;transition:color .3s}
+.stat.timer.warn b{color:var(--amber);text-shadow:0 0 10px rgba(232,161,58,.7)}
+.stat.timer.crit b{color:#ff5a46;animation:tpulse 1s ease-in-out infinite;text-shadow:0 0 12px rgba(255,80,60,.9)}
+@keyframes tpulse{50%{opacity:.45}}
+.stat.timer.hit{animation:thit .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes thit{30%{transform:scale(1.25);filter:drop-shadow(0 0 10px #ff3a2a)}}
+.pen-float{position:fixed;z-index:97;pointer-events:none;display:flex;flex-direction:column;gap:1px;background:rgba(40,8,6,.94);border:1px solid #b8231c;border-radius:8px;padding:6px 12px;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 18px -4px rgba(255,60,40,.7);
+  animation:penIn 3.2s cubic-bezier(.2,.9,.3,1) forwards;max-width:250px}
+.pen-float b{font:700 20px var(--f-type);color:#ff5a46}
+.pen-float span{font-size:12.5px;color:#f3d8d2}
+@keyframes penIn{0%{opacity:0;transform:translateY(-14px) scale(1.4)}12%{opacity:1;transform:none}80%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(18px)}}
+.timeup-banner{display:flex;flex-direction:column;gap:4px;background:linear-gradient(90deg,rgba(184,35,28,.35),rgba(184,35,28,.08));border:1px solid #b8231c;border-radius:10px;padding:14px 18px;animation:lineIn .5s both}
+.timeup-banner b{font:600 22px var(--f-display);text-transform:uppercase;letter-spacing:.06em;color:#ff7a66}
+.stat.pen b{color:#ff7a66}
+.pen-list{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.pen-list summary{cursor:pointer;color:#ff9a88;font:600 13px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.pen-list div{display:grid;grid-template-columns:70px 1fr auto;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
+.pen-list div b{font-family:var(--f-type);color:#ff7a66}.pen-list div small{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.stat.timer.crit b,.stat.timer.hit,.pen-float{animation:none}}
 /* ---------- Кат-сцена: Роза знаходить господаря ---------- */
 .cut{position:absolute;inset:0;overflow:hidden;background:#000}
 .shot{position:absolute;inset:0;overflow:hidden;opacity:0}
@@ -1687,7 +1713,7 @@ const ACCUSE = [
 const KEY = 'greystone-87-1014-uk';
 const fresh = () => ({stage:'intro', team:['',''], turn:0, time:0, trips:0, cur:'police', sel:null,
   visited:{police:true}, have:[], asked:{}, seenQ:{}, log:[], notes:'', hints:0, tab:'city', answers:{}, result:null,
-  roles:[], charges:[], judged:{}, lab:{}, tips:[], votes:{}, fired:[], inbox:[], burned:false, deadline:false, escaped:false, attempts:0, applied:[], links:[], tripLog:[], found:[], clar:{}, shown:{}, ach:[]});
+  roles:[], charges:[], judged:{}, lab:{}, tips:[], votes:{}, fired:[], inbox:[], burned:false, deadline:false, escaped:false, attempts:0, applied:[], links:[], tripLog:[], found:[], clar:{}, shown:{}, ach:[], limitMin:0, startedAt:0, endedAt:0, penalty:0, penLog:[], timeUp:false});
 let S = fresh();
 
 function save(){ if(typeof NET!=='undefined' && NET.mode==='online') return; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -1809,6 +1835,45 @@ function render(){
   if(S.tab==='evidence' && S.stage==='game'){ drawStrings(); setTimeout(drawStrings, 320); } // вдруге — після анімації появи вкладки
   save();
 }
+/* ---------- Ліміт часу (реальний) і штрафи ---------- */
+// Штраф: секунди забираються з таймера; список штрафів спільний для всієї команди
+function pen(why, sec){ S.penLog = S.penLog||[]; S.penLog.push({why, s:sec, t:clock().time}); S.penalty = (S.penalty||0) + sec; }
+// Скільки мс лишилося (null — без ліміту)
+const timeLeft = () => S.limitMin && S.startedAt ? S.startedAt + S.limitMin*60000 - (S.penalty||0)*1000 - (S.endedAt && S.stage==='result' ? S.endedAt : Date.now()) : null;
+const fmtMs = ms => { ms = Math.max(0, ms); const s = Math.floor(ms/1000), h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0'); };
+const fmtPen = s => s>=60 ? '−'+Math.round(s/60)+' хв' : '−'+s+' с';
+// Чи є на місці щось нове: незнайдений доказ, доступне питання або неотримане уточнення
+function placeHasNew(id){ const L = LOC[id]; if(!L) return true;
+  if(L.items.some(e=>!has(e) && !(e==='ledger' && S.burned))) return true;
+  if(L.people.some(p=>(Q[p]||[]).some(q=>!(S.asked[p]||[]).includes(q.id) && (q.req||[]).every(has)))) return true;
+  if(CLARIFY[id] && CLARIFY[id].length > ((S.clar||{})[id]||[]).filter(d=>d.i>=0).length) return true;
+  return false; }
+const LIMIT_OPTS = [[0,'Без ліміту'],[60,'60 хв'],[90,'90 хв'],[120,'120 хв']];
+let PEN_SEEN = null; const WARNED = new Set();
+// Щосекунди: оновлюємо відлік, попереджаємо, показуємо нові штрафи, по нулю — «час вийшов»
+setInterval(()=>{
+  if(PEN_SEEN===null) PEN_SEEN = (S.penLog||[]).length;
+  const log = S.penLog||[]; while(PEN_SEEN < log.length){ showPenalty(log[PEN_SEEN]); PEN_SEEN++; }
+  const el = document.getElementById('timer'); const left = timeLeft();
+  if(left===null || !el) return;
+  el.querySelector('b').textContent = fmtMs(left);
+  el.classList.toggle('warn', left < 10*60000); el.classList.toggle('crit', left < 2*60000);
+  if(S.stage==='game' || S.stage==='accuse'){
+    [[30,'Лишилося 30 хвилин'],[10,'Лишилося 10 хвилин!'],[5,'П’ять хвилин! Час закривати справу'],[1,'Остання хвилина!']].forEach(([m,txt])=>{
+      if(left < m*60000 && left > (m-1)*60000 - 30000 && !WARNED.has(m) && S.limitMin > m){ WARNED.add(m); toast('⏱ '+txt); SND.ring(); } });
+    if(left < 10000 && left > 0) SND.tap();
+    if(left <= 0 && !S.timeUp) dispatch({t:'timeup'});
+  }
+}, 1000);
+function showPenalty(p){
+  if(!p) return; const anchor = document.getElementById('timer') || document.querySelector('.bar h1'); const r = anchor ? anchor.getBoundingClientRect() : {left:20, bottom:60, width:0};
+  const el = document.createElement('div'); el.className = 'pen-float'; el.innerHTML = `<b>${fmtPen(p.s)}</b><span>${esc(p.why)}</span>`;
+  el.style.left = Math.min(innerWidth-260, Math.max(10, r.left)) + 'px'; el.style.top = (r.bottom + 6) + 'px';
+  document.body.appendChild(el); SND.burst && SND.ready() && SND.burst(SND.ctx.currentTime,.25,'lowpass',300,.7,.5);
+  const t = document.getElementById('timer'); if(t){ t.classList.remove('hit'); void t.offsetWidth; t.classList.add('hit'); }
+  setTimeout(()=>el.remove(), 3200);
+}
 let LAST_TAB = null; // анімуємо вміст лише при зміні вкладки, а не на кожен рендер
 // Що щойно сталося на цьому пристрої — для одноразових анімацій (печатка Психолога, лабораторія, знахідка)
 const JUST = {psy:null, lab:null, found:null, present:null};
@@ -1908,6 +1973,8 @@ function viewIntro(){
     <div class="team">
       <label for="p0">Ваша команда</label>
       ${TEAM().map((n,i)=>`<div class="team-row"><input id="p${i}" data-i="${i}" maxlength="24" placeholder="Детектив ${i+1}" value="${esc(n)}">${TEAM().length>2?`<button data-act="rm" data-i="${i}" aria-label="Прибрати гравця">×</button>`:''}</div>`).join('')}
+      ${S.startedAt ? '' : `<div class="limit-box"><label>Ліміт часу на розслідування</label><div class="limit-opts">${LIMIT_OPTS.map(([v,l])=>`<button class="${(LOCAL.limitDraft===undefined?90:LOCAL.limitDraft)===v?'on':''}" data-act="limit" data-v="${v}">${l}</button>`).join('')}</div>
+        <small>Справжні хвилини. Помилки коштують часу: підказка −5 хв, порожня поїздка −3 хв, хибна версія −10 хв.</small></div>`}
       <div class="team-actions">
         ${TEAM().length<6?'<button class="btn ghost" data-act="add">+ Гравець</button>':''}
         <button class="btn primary" data-act="start">${S.trips||S.have.length?'Продовжити розслідування':'Почати розслідування'}</button>
@@ -1945,6 +2012,7 @@ function viewBar(){
   return `<div class="bar"><div class="bar-in">
     <h1>Справа <span>87-1014</span></h1>
     <div class="stat"><small>${c.date}</small><b class="flip-clock" aria-label="${c.time}">${[...c.time].map(ch=>ch===':'?'<i class="fc-sep">:</i>':`<i class="fc-d">${ch}</i>`).join('')}</b></div>
+    ${S.limitMin ? `<div class="stat timer ${timeLeft()<10*60000?'warn':''} ${timeLeft()<2*60000?'crit':''}" id="timer" title="Справжній час до кінця розслідування${S.penalty?' · штрафи '+fmtPen(S.penalty):''}"><small>⏱ Лишилось</small><b>${fmtMs(timeLeft())}</b></div>` : ''}
     <div class="stat hide-sm"><small>Поїздок</small><b>${S.trips}</b></div>
     <div class="stat hide-sm prog" title="Скільки доказів знайдено"><small>Докази</small><b>${evCount()}<span class="muted"> / ${Object.keys(EV).length}</span></b><i style="--p:${Math.round(evCount()/Object.keys(EV).length*100)}%"></i></div>
     <div class="stat turn"><small>Веде команду</small><b>${esc(p[leader()])}${lrole()?` <span class="role-chip">${ROLES[lrole()].name}${ROLES[lrole()].charges?` · ${charges()}`:''}</span>`:''}</b></div>
@@ -2398,35 +2466,46 @@ function viewAccuse(){
   const sheets = ACCUSE.slice(1).map((a,i)=>`<fieldset class="acc-sheet"><legend><span>${i+2}</span>${esc(a.legend)}</legend><div class="opts">${a.opts.map(([v,l])=>
     `<label class="${S.answers[a.id]===v?'on':''}"><input type="radio" name="${a.id}" value="${v}" ${S.answers[a.id]===v?'checked':''}> <span>${esc(l)}</span></label>`).join('')}</div></fieldset>`).join('');
   return `<div class="accuse">
+    ${S.timeUp ? `<div class="timeup-banner"><b>⏱ Час вийшов</b><span>Капітан забирає справу. Розслідування зупинено — здайте версію, яку маєте. Це остання спроба.</span></div>` : ''}
     <div class="acc-head"><div class="eyebrow">Фінал · спроба № ${(S.attempts||0)+1}</div><h2>Закрити справу 87-1014</h2>
-    <p class="muted">Обговоріть версію всією командою. Якщо вона не триматиметься, ви дізнаєтеся лише кількість правильних відповідей і зможете продовжити розслідування. Кожна спроба знижує звання.</p></div>
+    <p class="muted">${S.timeUp ? 'Обговоріть версію всією командою. Другого шансу не буде: прокурор прийме лише одну відповідь.' : 'Обговоріть версію всією командою. Якщо вона не триматиметься, ви дізнаєтеся лише кількість правильних відповідей і зможете продовжити розслідування.'+(S.limitMin?' Хибна версія коштує 10 хвилин.':'')}</p></div>
     <fieldset class="acc-who"><legend><span>1</span>${esc(who.legend)}</legend><div class="acc-grid">${whoCards}</div></fieldset>
     ${sheets}
     <div class="acc-foot"><div class="acc-prog">${ACCUSE.map(a=>`<i class="${S.answers[a.id]?'on':''}"></i>`).join('')}<span>${done} з ${ACCUSE.length}</span></div>
-      <button class="btn ghost" data-act="back">Повернутися до розслідування</button>
+      ${S.timeUp ? '' : '<button class="btn ghost" data-act="back">Повернутися до розслідування</button>'}
       <button class="btn stamp-btn" data-act="submit" ${done<ACCUSE.length?'aria-disabled="true"':''}>Висунути звинувачення</button><span id="acc-msg" class="muted"></span></div>
   </div>`;
 }
 
+// Підсумок за часом: скільки справжніх хвилин пішло, скільки лишалося, сума штрафів
+function timeStats(){
+  if(!S.startedAt) return '';
+  const used = (S.endedAt||Date.now()) - S.startedAt, left = timeLeft();
+  return `<div class="stat"><small>Розслідування тривало</small><b>${fmtMs(used)}</b></div>`+
+    (S.limitMin ? `<div class="stat"><small>Лишалося з ${S.limitMin} хв</small><b>${fmtMs(left)}</b></div>` : '')+
+    (S.penalty ? `<div class="stat pen"><small>Штрафи</small><b>${fmtPen(S.penalty)}</b></div>` : '');
+}
+const penaltyList = () => (S.penLog||[]).length ? `<details class="pen-list"><summary>Штрафи команди · ${(S.penLog||[]).length}</summary>${S.penLog.map(p=>`<div><b>${fmtPen(p.s)}</b><span>${esc(p.why)}</span><small>${esc(p.t)}</small></div>`).join('')}</details>` : '';
 function viewResult(){
   const R = S.result; const right = R.score/25; const tries = S.attempts||1;
   if(R.score<100){
     const line = right===3 ? 'Ви дуже близько. Одна деталь версії не сходиться.' : right===2 ? 'Половина версії тримається, половина розвалюється на допиті.' : right===1 ? 'Прокурор повертає справу: доказів замало.' : 'Версія не тримається жодним пунктом.';
     return `<div class="result">
       <div class="returned paper">
-        <div class="ret-stamp">Повернуто на доопрацювання</div>
+        <div class="ret-stamp">${S.timeUp?'Справу передано іншій групі':'Повернуто на доопрацювання'}</div>
         <div class="eyebrow" style="color:#7a6a4a">Окружна прокуратура · справа № 87-1014 · спроба № ${tries}</div>
-        <h2>Версія не тримається</h2>
+        <h2>${S.timeUp?'Час вийшов. Справу провалено':'Версія не тримається'}</h2>
         <div class="ret-score"><span>Правильних відповідей</span>${ACCUSE.map((a,i)=>`<i class="${i<right?'ok':''}"></i>`).join('')}<b>${right} з ${ACCUSE.length}</b></div>
-        <p class="tw">${line} Які саме відповіді хибні, прокурор не каже. Огляньте ще місця, поставте нові питання, порівняйте докази й приходьте знову.</p>
+        <p class="tw">${S.timeUp ? line+' Часу на нову спробу немає: капітан передає справу іншій групі. Спробуйте розслідування ще раз з нуля.' : line+' Які саме відповіді хибні, прокурор не каже. Огляньте ще місця, поставте нові питання, порівняйте докази й приходьте знову.'+(S.limitMin?' За хибну версію з таймера знято 10 хвилин.':'')}</p>
         <div class="ret-sign">— Окружний прокурор Д. Векслер</div>
       </div>
       <div class="score-row">
         <div class="stat"><small>Поїздок</small><b>${S.trips}</b></div>
         <div class="stat"><small>Знайдено доказів</small><b>${evCount()} з ${Object.keys(EV).length}</b></div>
-        <div class="stat"><small>Час</small><b>${clock().time}</b></div>
+        ${timeStats()}
       </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" data-act="back">Продовжити розслідування</button><button class="btn ghost" data-act="newgame">Почати заново</button></div>
+      ${penaltyList()}
+      <div style="display:flex;gap:10px;flex-wrap:wrap">${S.timeUp?'':'<button class="btn primary" data-act="back">Продовжити розслідування</button>'}<button class="btn ${S.timeUp?'primary':'ghost'}" data-act="newgame">Почати заново</button></div>
     </div>`;
   }
   const rank = S.escaped ? 'Заочний арешт: убивця встиг на потяг' : tries===1 && S.hints===0 && S.trips<=14 ? 'Легенда дільниці' : tries===1 ? 'Детектив першого класу' : tries<=3 ? 'Наполегливий слідчий' : 'Справу розкрито з п’ятої спроби… або й пізніше';
@@ -2454,8 +2533,10 @@ function viewResult(){
         <div class="stat"><small>Поїздок</small><b>${S.trips}</b></div>
         <div class="stat"><small>Підказок</small><b>${S.hints}</b></div>
         <div class="stat"><small>Знайдено доказів</small><b>${evCount()} з ${Object.keys(EV).length}</b></div>
+        ${timeStats()}
         <div class="stat"><small>Справу закрито о</small><b>${clock().time}</b></div>
       </div>
+      ${penaltyList()}
       <div class="checks">${ACCUSE.map(a=>{const r=a.opts.find(o=>o[0]===a.correct)[1];return `<div class="check"><span class="m ok">✓</span><div><b>${esc(a.legend)}</b><div>${esc(r)}</div></div></div>`}).join('')}</div>
     </div>
     <div class="epi">
@@ -3047,13 +3128,18 @@ function applyAction(a){
     case 'start':
       if(Array.isArray(a.team) && a.team.length>=2) S.team = a.team.slice(0,6).map(n=>String(n).slice(0,24));
       if(!S.roles.length || S.roles.length!==players().length) assignRoles();
+      if(!S.startedAt){ S.limitMin = [0,60,90,120].includes(+a.limit) ? +a.limit : 0; S.startedAt = +a.at || Date.now(); }
       S.stage='game'; return true;
+    case 'timeup': // таймер вийшов: розслідування зупиняється, лишається тільки здати версію
+      if(!S.limitMin || S.timeUp || S.stage==='result' || timeLeft() > 1500) return false;
+      S.timeUp = true; if(S.stage==='game') S.stage='accuse'; return true;
     case 'go':
       if(S.stage!=='game' || !LOC[a.to] || a.to===S.cur) return false;
       { const min = travelMin(S.cur,a.to); S.tripLog = S.tripLog||[];
         S.tripLog.push({f:S.cur, to:a.to, dep:clock().time, min, by:leader(), r:lrole()||''});
         S.time += min; S.tripLog[S.tripLog.length-1].arr = clock().time; }
-      S.trips++; S.cur=a.to; S.visited[a.to]=true; S.turn++; markSeen(); tickEvents(); return true;
+      S.trips++; S.cur=a.to;
+      if(!placeHasNew(a.to)) pen('Порожня поїздка: '+LOC[a.to].name, 180); S.visited[a.to]=true; S.turn++; markSeen(); tickEvents(); return true;
     case 'item': if(!EV[a.id] || has(a.id)) return false; give([a.id]); return true;
     case 'ask': {
       const q = Q[a.pid] && Q[a.pid].find(x=>x.id===a.qid); if(!q) return false;
@@ -3062,26 +3148,33 @@ function applyAction(a){
     case 'psy': if(lrole()!=='psy' || charges()<=0 || S.judged[a.qid]) return false; S.judged[a.qid]=true; S.charges[leader()]--; return true;
     case 'lab': if(lrole()!=='lab' || charges()<=0 || !LAB[a.id] || S.lab[a.id]) return false; S.lab[a.id]=true; S.charges[leader()]--; return true;
     case 'inform': if(lrole()!=='inf' || charges()<=0) return false; informApply(); return true;
-    case 'hint': if(S.hints>=HINTS.length) return false; S.hints++; pushNews('Підказка '+S.hints+' з '+HINTS.length, HINTS[S.hints-1], 'hint'); return true;
+    case 'hint': if(S.hints>=HINTS.length) return false; S.hints++; pen('Підказка капітана', 300); pushNews('Підказка '+S.hints+' з '+HINTS.length, HINTS[S.hints-1], 'hint'); return true;
     case 'vote': if(S.votes[a.p]===a.s) delete S.votes[a.p]; else S.votes[a.p]=a.s; return true;
     case 'toAccuse': if(S.stage!=='game') return false; S.stage='accuse'; return true;
-    case 'back': S.stage='game'; return true;
+    case 'back': if(S.timeUp) return false; S.stage='game'; return true;
     case 'ans': S.answers[a.q]=a.v; return true;
     case 'submit': {
       const ans = a.answers||{}; if(ACCUSE.some(q=>!ans[q.id])) return false;
-      S.answers = ans; S.attempts=(S.attempts||0)+1; S.result={score:ACCUSE.filter(q=>ans[q.id]===q.correct).length*25}; S.stage='result'; return true; }
+      S.answers = ans; S.attempts=(S.attempts||0)+1; S.result={score:ACCUSE.filter(q=>ans[q.id]===q.correct).length*25}; S.stage='result';
+      S.endedAt = +a.at || Date.now();
+      if(S.result.score<100) pen('Хибна версія: прокурор повернув справу', 600);
+      return true; }
     case 'newgame': { const team=S.team, applied=S.applied; S=Object.assign(fresh(), {team, applied, tab:S.tab}); return true; }
     case 'notes': S.notes = String(a.text||'').slice(0,20000); return true;
     case 'present': { // пред’явили доказ людині на цьому місці
       if(S.stage!=='game' || !PEOPLE[a.pid] || !LOC[S.cur].people.includes(a.pid) || !EV[a.e] || !has(a.e)) return false;
-      S.shown = S.shown||{}; const d = (S.shown[a.pid] = S.shown[a.pid]||[]); if(d.includes(a.e)) return false; d.push(a.e); return true; }
+      S.shown = S.shown||{}; const d = (S.shown[a.pid] = S.shown[a.pid]||[]); if(d.includes(a.e)) return false; d.push(a.e);
+      if(!(PRESENT[a.pid] && PRESENT[a.pid][a.e])) pen('Невдалий тиск: '+PEOPLE[a.pid].name, 60);
+      return true; }
     case 'clarify': { // уточнення в місці: шукаємо ключове слово серед підготовлених відповідей
       if(S.stage!=='game' || a.l!==S.cur || !CLARIFY[a.l]) return false;
       const q = String(a.q||'').slice(0,80), nq = normQ(q); if(nq.length<2) return false;
       const list = CLARIFY[a.l], i = list.findIndex(c=>c.kw.some(k=>nq.includes(normQ(k))));
       S.clar = S.clar||{}; const done = (S.clar[a.l] = S.clar[a.l]||[]);
       if(i>=0 && done.some(d=>d.i===i)) return false;
-      done.push({q, i, t:clock().time}); if(done.length>12) done.shift(); return true; }
+      done.push({q, i, t:clock().time}); if(done.length>12) done.shift();
+      if(i<0) pen('Порожнє уточнення: «'+q.slice(0,24)+'»', 30);
+      return true; }
     case 'link': { // нитка на дошці: підозрюваний ↔ доказ (повторно — зняти)
       if(!SUSPECT_IDS.has(a.s) || !EV[a.e] || !has(a.e)) return false;
       // зберігаємо як рядки «sid|evid»: вкладені масиви погано лягають у спільну базу кімнати
@@ -3360,7 +3453,9 @@ document.addEventListener('click', e=>{
   if(act==='close'){ if(e.target===t) closeModal(); return; }
   if(act==='add'){ syncTeam(); const tm=LOCAL.teamDraft||S.team; tm.push(''); LOCAL.teamDraft=tm; if(NET.mode!=='online') S.team=tm; render(); return; }
   if(act==='rm'){ syncTeam(); const tm=LOCAL.teamDraft||S.team; tm.splice(+t.dataset.i,1); LOCAL.teamDraft=tm; if(NET.mode!=='online') S.team=tm; render(); return; }
-  if(act==='start'){ syncTeam(); const team=(LOCAL.teamDraft||S.team).map((n,i)=>String(n).trim()||('Детектив '+(i+1))); LOCAL.teamDraft=null; dispatch({t:'start', team}); return; }
+  if(act==='limit'){ LOCAL.limitDraft = +t.dataset.v; SND.tap(); document.querySelectorAll('.limit-opts button').forEach(b=>b.classList.toggle('on', +b.dataset.v===LOCAL.limitDraft)); return; }
+  if(act==='start'){ syncTeam(); const team=(LOCAL.teamDraft||S.team).map((n,i)=>String(n).trim()||('Детектив '+(i+1))); LOCAL.teamDraft=null;
+    dispatch({t:'start', team, limit: LOCAL.limitDraft===undefined ? 90 : LOCAL.limitDraft, at: Date.now()}); return; }
   if(act==='present'){ SND.paper(); openPresent(t.dataset.pid); return; }
   if(act==='presentgo'){ const pid=t.dataset.pid, e=t.dataset.e; closeModal(); JUST.present = pid+':'+e; dispatch({t:'present', pid, e}); return; }
   if(act==='abook'){ SND.paper(); openAddressBook(); return; }
