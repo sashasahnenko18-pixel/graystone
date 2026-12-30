@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Плёнка</title>
+<meta name="theme-color" content="#0b0b0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Плёнка">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0b0b0c;--fg:#f4f1ea;--dim:#9b978e;--on:#ffc93c;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;min-width:44px;min-height:44px;touch-action:manipulation;cursor:pointer}
+button:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+button:disabled{opacity:.35}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:6px 20px;flex:none}
+.bar button{display:flex;align-items:center;justify-content:center;gap:4px}
+[aria-pressed=true]{color:var(--on)}
+#stage{flex:1;position:relative;min-height:0;overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#view.mirror{transform:scaleX(-1)}
+#video{position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none}
+#grid{position:absolute;pointer-events:none;background:
+ linear-gradient(#fff,#fff) 33.33% 0/1px 100% no-repeat,linear-gradient(#fff,#fff) 66.67% 0/1px 100% no-repeat,
+ linear-gradient(#fff,#fff) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff,#fff) 0 66.67%/100% 1px no-repeat;opacity:.4}
+#count{position:absolute;inset:0;display:grid;place-items:center;font-size:130px;font-weight:200;text-shadow:0 2px 24px #000a;pointer-events:none}
+#msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:28px;background:var(--bg)}
+#msg p{margin:0;max-width:32ch}
+.main{background:var(--fg);color:#111;border-radius:99px;padding:0 26px;font-weight:600}
+#filters{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;flex:none;scrollbar-width:none}
+#filters::-webkit-scrollbar{display:none}
+#filters button{padding:0 14px;flex:none;color:var(--dim)}
+#filters button[aria-pressed=true]{color:var(--on);font-weight:600}
+#filters button:first-child{margin-left:auto}#filters button:last-child{margin-right:auto}
+.shoot{padding:6px 28px 18px}
+#shutter{width:76px;height:76px;border-radius:50%;border:4px solid var(--fg);padding:4px}
+#shutter i{display:block;width:100%;height:100%;border-radius:50%;background:var(--fg);transition:transform .1s}
+#shutter:active i{transform:scale(.88)}
+#shutter.wait i{background:#e5432d;transform:scale(.5);border-radius:20%}
+#last{width:52px;height:52px;border-radius:10px;background:#222 center/cover;border:1px solid #444}
+#flip{width:52px;height:52px;border-radius:50%;background:#222}
+#blink{position:fixed;inset:0;pointer-events:none;opacity:0;background:#000}
+#blink.white{background:#fff;opacity:1}
+#gallery h1{font-size:18px;margin:0}
+#thumbs{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;align-content:start}
+#thumbs button{aspect-ratio:1;background:#222 center/cover}
+#empty{margin:auto;color:var(--dim);text-align:center;padding:24px}
+#photo{flex:1;min-height:0;width:100%;object-fit:contain;-webkit-touch-callout:default}
+#toast{position:fixed;left:50%;bottom:calc(170px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000d;border-radius:14px;padding:10px 18px;width:max-content;max-width:86vw;text-align:center}
+@media(orientation:landscape) and (max-height:500px){#count{font-size:80px}.shoot{padding-bottom:8px}#shutter{width:56px;height:56px}#filters{padding-block:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<main class="screen" id="camera">
+  <div class="bar">
+    <button id="flash" aria-label="Вспышка" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z"/></svg></button>
+    <button id="timer" aria-label="Таймер выключен" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span></span></button>
+    <button id="gridBtn" aria-label="Сетка" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></button>
+  </div>
+  <div id="stage">
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="view" aria-label="Видоискатель"></canvas>
+    <div id="grid" hidden></div>
+    <div id="count" aria-live="assertive"></div>
+    <div id="msg"><p>Чтобы снимать, приложению нужен доступ к камере. Снимки остаются на этом телефоне.</p><button class="main" id="allow">Включить камеру</button></div>
+  </div>
+  <div id="filters" role="group" aria-label="Фильтры"></div>
+  <div class="bar shoot">
+    <button id="last" aria-label="Мои снимки"></button>
+    <button id="shutter" aria-label="Снять" disabled><i></i></button>
+    <button id="flip" aria-label="Сменить камеру"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5"/></svg></button>
+  </div>
+</main>
+
+<section class="screen" id="gallery" hidden>
+  <div class="bar"><button id="closeGallery" aria-label="Назад к камере"><svg viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></svg></button><h1>Снимки</h1><span style="width:44px"></span></div>
+  <div id="thumbs"></div>
+  <p id="empty">Здесь появятся ваши снимки.</p>
+</section>
+
+<section class="screen" id="viewer" hidden>
+  <div class="bar"><button id="closeViewer" aria-label="Назад к снимкам"><svg viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></svg></button></div>
+  <img id="photo" alt="Снимок">
+  <div class="bar" style="padding-bottom:18px">
+    <button id="del" aria-label="Удалить"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>
+    <button class="main" id="save">Сохранить или отправить</button>
+  </div>
+</section>
+
+<div id="blink"></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const FILTERS = ['Обычный', 'Ч/Б', 'Плёнка', 'Холодный', 'Нуар'];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const prefs = (() => { try { return JSON.parse(localStorage.getItem('camera-prefs')) || {}; } catch { return {}; } })();
+const savePrefs = () => { try { localStorage.setItem('camera-prefs', JSON.stringify(prefs)); } catch {} };
+let filter = FILTERS[prefs.filter] ? prefs.filter : 0;
+
+let toastTimer;
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').hidden = true, 3000);
+}
+
+/* ---------- Фильтры: один шейдер и для экрана, и для снимка ---------- */
+const canvas = $('view'), video = $('video');
+const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true, alpha: false });
+let uniforms;
+const VERT = `attribute vec2 p; varying vec2 uv;
+void main(){ uv = vec2(p.x, 1.0 - p.y); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
+const FRAG = `precision highp float;
+varying vec2 uv; uniform sampler2D tex; uniform int mode; uniform float seed; uniform vec2 size;
+float noise(vec2 c){ return fract(sin(dot(c, vec2(12.9898, 78.233)) + seed) * 43758.5453) - 0.5; }
+void main(){
+  vec3 c = texture2D(tex, uv).rgb;
+  float l = dot(c, vec3(0.299, 0.587, 0.114));
+  float grain = noise(floor(uv * size / max(size.x, size.y) * 1100.0));
+  float edge = smoothstep(0.35, 0.95, length(uv - 0.5) * 1.35);
+  if (mode == 1) c = vec3((l - 0.5) * 1.12 + 0.5);
+  else if (mode == 2) {
+    c = mix(vec3(l), c, 0.86);
+    c = c * vec3(1.07, 1.0, 0.86) * 0.92 + vec3(0.055, 0.04, 0.03);
+    c += grain * 0.07; c *= 1.0 - edge * 0.28;
+  } else if (mode == 3) {
+    c = mix(vec3(l), c, 0.8) * vec3(0.9, 1.0, 1.12);
+    c = (c - 0.5) * 1.06 + 0.51;
+  } else if (mode == 4) {
+    float n = clamp((l - 0.46) * 1.65 + 0.42, 0.0, 1.0);
+    n = n * n * (3.0 - 2.0 * n);
+    c = vec3(n) + grain * 0.11; c *= 1.0 - edge * 0.65;
+  }
+  gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+}`;
+function setupGL() {
+  const program = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source); gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(program, shader);
+  }
+  gl.bindAttribLocation(program, 0, 'p');
+  gl.linkProgram(program); gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+  uniforms = Object.fromEntries(['mode', 'seed', 'size'].map(n => [n, gl.getUniformLocation(program, n)]));
+}
+if (gl) {
+  setupGL();
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); uniforms = null; });
+  canvas.addEventListener('webglcontextrestored', setupGL);
+}
+
+function draw() {
+  const w = video.videoWidth, h = video.videoHeight;
+  if (!uniforms || !w || video.readyState < 2) return false;
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); placeGrid();
+  }
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
+  gl.uniform1i(uniforms.mode, filter);
+  gl.uniform1f(uniforms.seed, Math.random() * 6);
+  gl.uniform2f(uniforms.size, w, h);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  return true;
+}
+function placeGrid() {
+  const s = $('stage'), k = Math.min(s.clientWidth / canvas.width, s.clientHeight / canvas.height);
+  const w = canvas.width * k, h = canvas.height * k;
+  Object.assign($('grid').style, { width: w + 'px', height: h + 'px', left: (s.clientWidth - w) / 2 + 'px', top: (s.clientHeight - h) / 2 + 'px' });
+}
+const stageObserver = new ResizeObserver(placeGrid);
+stageObserver.observe($('stage'));
+
+/* ---------- Камера ---------- */
+let stream = null, busy = false, facing = 'environment', startId = 0;
+function frame() { if (stream && !busy) draw(); requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+
+function stop() {
+  startId++;
+  cancelTimer();
+  stream?.getTracks().forEach(t => t.stop());
+  stream = null;
+  $('shutter').disabled = true;
+}
+function showMessage(text, button) {
+  $('msg').hidden = false;
+  $('msg').firstElementChild.textContent = text;
+  $('allow').textContent = button;
+}
+async function start() {
+  if (!gl) return showMessage('Этот браузер не поддерживает WebGL, без него фильтры не работают.', 'Повторить');
+  if (!navigator.mediaDevices?.getUserMedia) return showMessage('Камера недоступна. Откройте приложение в Safari по ссылке, которая начинается с https.', 'Повторить');
+  stop();
+  const id = startId;
+  let next;
+  try {
+    next = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1440 } } });
+    if (id !== startId) return next.getTracks().forEach(t => t.stop());
+    video.srcObject = next;
+    await video.play();
+  } catch (e) {
+    next?.getTracks().forEach(t => t.stop());
+    if (id !== startId) return;
+    return showMessage(e.name === 'NotAllowedError'
+      ? 'Доступ к камере закрыт. Разрешите его: Настройки → Приложения → Safari → Камера, затем нажмите «Повторить».'
+      : e.name === 'NotFoundError' ? 'Камера не найдена.' : 'Камера не запустилась. Возможно, её занимает другое приложение.', 'Повторить');
+  }
+  if (id !== startId) return next.getTracks().forEach(t => t.stop());
+  stream = next;
+  next.getVideoTracks()[0].addEventListener('ended', () => { if (stream === next) { stop(); showMessage('Камера остановилась.', 'Повторить'); } });
+  canvas.classList.toggle('mirror', facing === 'user');
+  $('msg').hidden = true;
+  $('shutter').disabled = false;
+  $('flash').style.visibility = facing === 'user' || hasTorch() ? '' : 'hidden';
+}
+const track = () => stream?.getVideoTracks()[0];
+const hasTorch = () => !!track()?.getCapabilities?.().torch;
+const torch = on => track()?.applyConstraints({ advanced: [{ torch: on }] }).catch(() => {});
+
+/* ---------- Съёмка ---------- */
+let countdown = null, flashOn = false;
+function cancelTimer() {
+  clearInterval(countdown); countdown = null;
+  $('count').textContent = '';
+  $('shutter').classList.remove('wait');
+}
+function press() {
+  if (busy || !stream) return;
+  if (countdown) return cancelTimer();
+  let left = prefs.timer || 0;
+  if (!left) return shoot();
+  $('shutter').classList.add('wait');
+  $('count').textContent = left;
+  countdown = setInterval(() => {
+    if (--left) return $('count').textContent = left;
+    cancelTimer(); shoot();
+  }, 1000);
+}
+async function shoot() {
+  if (busy || !stream) return;
+  busy = true;
+  const blink = $('blink'), useTorch = flashOn && hasTorch(), useScreen = flashOn && facing === 'user' && !useTorch;
+  try {
+    if (useTorch) await torch(true);
+    if (useScreen) blink.className = 'white';
+    if (useTorch || useScreen) await sleep(450); // даём экспозиции подстроиться
+    if (!draw()) throw Error('no frame');
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.93));
+    if (!blob) throw Error('no blob');
+    blink.className = '';
+    blink.animate([{ opacity: .8 }, { opacity: 0 }], 160);
+    await store(blob);
+  } catch (e) {
+    toast(e.name === 'QuotaExceededError' ? 'На телефоне не хватает места.' : 'Снимок не сохранился. Попробуйте ещё раз.');
+  } finally {
+    blink.className = '';
+    if (useTorch) torch(false);
+    busy = false;
+  }
+}
+
+/* ---------- Хранилище: IndexedDB на самом телефоне ---------- */
+const dbReady = new Promise((ok, fail) => {
+  const r = indexedDB.open('camera', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('photos', { keyPath: 'id', autoIncrement: true });
+  r.onsuccess = () => ok(r.result);
+  r.onerror = () => fail(r.error);
+});
+dbReady.catch(() => {});
+async function db(mode, action) {
+  const t = (await dbReady).transaction('photos', mode), r = action(t.objectStore('photos'));
+  return new Promise((ok, fail) => { t.oncomplete = () => ok(r.result); t.onabort = t.onerror = () => fail(t.error); });
+}
+async function makeThumb(blob) {
+  const url = URL.createObjectURL(blob), img = new Image();
+  try {
+    img.src = url; await img.decode();
+    const c = document.createElement('canvas'), s = Math.min(img.width, img.height);
+    c.width = c.height = 300;
+    c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 300, 300);
+    return c.toDataURL('image/jpeg', 0.8);
+  } finally { URL.revokeObjectURL(url); }
+}
+let photos = []; // только id, дата и миниатюра; полный снимок читаем при открытии
+async function store(blob) {
+  const item = { date: Date.now(), thumb: await makeThumb(blob), data: await blob.arrayBuffer() };
+  const id = await db('readwrite', s => s.add(item));
+  photos.unshift({ id, date: item.date, thumb: item.thumb });
+  showLast();
+  navigator.storage?.persist?.().catch(() => {});
+}
+async function loadPhotos() {
+  const t = (await dbReady).transaction('photos'), list = [];
+  await new Promise((ok, fail) => {
+    t.objectStore('photos').openCursor(null, 'prev').onsuccess = e => {
+      const c = e.target.result; if (!c) return;
+      const { id, date, thumb } = c.value; list.push({ id, date, thumb }); c.continue();
+    };
+    t.oncomplete = ok; t.onerror = () => fail(t.error);
+  });
+  const known = new Set(list.map(p => p.id));
+  photos = [...photos.filter(p => !known.has(p.id)), ...list];
+  showLast();
+}
+const showLast = () => $('last').style.backgroundImage = photos[0] ? `url(${photos[0].thumb})` : '';
+
+/* ---------- Снимки ---------- */
+let current = null;
+function renderGallery() {
+  $('empty').hidden = photos.length > 0;
+  $('thumbs').hidden = !photos.length;
+  $('thumbs').replaceChildren(...photos.map(p => {
+    const b = document.createElement('button');
+    b.style.backgroundImage = `url(${p.thumb})`;
+    b.setAttribute('aria-label', 'Снимок ' + new Date(p.date).toLocaleString('ru'));
+    b.onclick = () => openPhoto(p);
+    return b;
+  }));
+}
+async function openPhoto(p) {
+  try {
+    const row = await db('readonly', s => s.get(p.id));
+    const stamp = new Date(p.date - new Date(p.date).getTimezoneOffset() * 6e4).toISOString().slice(0, 19).replace(/[T:]/g, '-');
+    const file = new File([row.data], `photo-${stamp}.jpg`, { type: 'image/jpeg' });
+    current = { id: p.id, file, url: URL.createObjectURL(file) };
+    $('photo').src = current.url;
+    $('viewer').hidden = false;
+  } catch { toast('Не удалось открыть снимок.'); }
+}
+function closeViewer() {
+  $('viewer').hidden = true;
+  $('photo').removeAttribute('src');
+  if (current) URL.revokeObjectURL(current.url);
+  current = null;
+}
+$('save').onclick = async () => {
+  if (navigator.canShare?.({ files: [current.file] })) {
+    try { await navigator.share({ files: [current.file] }); }
+    catch (e) { if (e.name !== 'AbortError') toast('Не получилось. Нажмите на снимок и удерживайте, чтобы сохранить.'); }
+  } else {
+    const a = document.createElement('a');
+    a.href = current.url; a.download = current.file.name; a.click();
+  }
+};
+$('del').onclick = async () => {
+  if (!current || !confirm('Удалить снимок? Вернуть его не получится.')) return;
+  const { id } = current;
+  try {
+    await db('readwrite', s => s.delete(id));
+    photos = photos.filter(p => p.id !== id);
+    closeViewer(); renderGallery(); showLast();
+  } catch { toast('Не удалось удалить снимок.'); }
+};
+$('closeViewer').onclick = closeViewer;
+$('last').onclick = () => { stop(); renderGallery(); $('gallery').hidden = false; };
+$('closeGallery').onclick = () => { $('gallery').hidden = true; start(); };
+
+/* ---------- Кнопки ---------- */
+$('allow').onclick = start;
+$('shutter').onclick = press;
+$('flip').onclick = () => { if (busy) return; facing = facing === 'user' ? 'environment' : 'user'; start(); };
+$('flash').onclick = () => { flashOn = !flashOn; $('flash').setAttribute('aria-pressed', flashOn); };
+function showOptions() {
+  const t = prefs.timer || 0;
+  $('timer').setAttribute('aria-pressed', !!t);
+  $('timer').setAttribute('aria-label', t ? `Таймер ${t} секунд` : 'Таймер выключен');
+  $('timer').lastElementChild.textContent = t ? t + ' с' : '';
+  $('gridBtn').setAttribute('aria-pressed', !!prefs.grid);
+  $('grid').hidden = !prefs.grid;
+}
+$('timer').onclick = () => { cancelTimer(); prefs.timer = { 0: 3, 3: 10, 10: 0 }[prefs.timer || 0]; savePrefs(); showOptions(); };
+$('gridBtn').onclick = () => { prefs.grid = !prefs.grid; savePrefs(); showOptions(); };
+$('filters').append(...FILTERS.map((name, i) => {
+  const b = document.createElement('button');
+  b.textContent = name;
+  b.setAttribute('aria-pressed', i === filter);
+  b.onclick = () => {
+    filter = prefs.filter = i; savePrefs();
+    [...$('filters').children].forEach((x, j) => x.setAttribute('aria-pressed', i === j));
+    b.scrollIntoView({ inline: 'center', block: 'nearest' });
+  };
+  return b;
+}));
+showOptions();
+loadPhotos().catch(() => toast('Хранилище недоступно: выйдите из режима частного доступа.'));
+
+// iOS глушит камеру в фоне: отпускаем её и запускаем снова при возврате
+let resume = false;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { resume = !!stream; if (resume) stop(); }
+  else if (resume) { resume = false; start(); }
+});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
