@@ -103,7 +103,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 <script>
 {
 const $ = id => document.getElementById(id);
-const FILTERS = ['Обычный', 'Ч/Б', 'Плёнка', 'Холодный', 'Нуар'];
+const FILTERS = ['Обычный', 'Ч/Б', 'Плёнка', 'Холодный', 'Нуар', 'Яркий', 'Кино', 'Закат', 'Выцветший', 'Сепия', 'Полароид'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const prefs = (() => { try { return JSON.parse(localStorage.getItem('camera-prefs')) || {}; } catch { return {}; } })();
 const savePrefs = () => { try { localStorage.setItem('camera-prefs', JSON.stringify(prefs)); } catch {} };
@@ -125,11 +125,15 @@ const VERT = `attribute vec2 p; varying vec2 uv;
 void main(){ uv = vec2(p.x, 1.0 - p.y); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
 const FRAG = `precision highp float;
 varying vec2 uv; uniform sampler2D tex; uniform int mode; uniform float seed; uniform vec2 size;
-float noise(vec2 c){ return fract(sin(dot(c, vec2(12.9898, 78.233)) + seed) * 43758.5453) - 0.5; }
+float hash(vec2 c){ return fract(sin(dot(c, vec2(12.9898, 78.233)) + seed) * 43758.5453) - 0.5; }
+float noise(vec2 c){ // сглаженное зерно: без квадратиков на больших снимках
+  vec2 i = floor(c), f = fract(c);
+  return 1.4 * mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
 void main(){
   vec3 c = texture2D(tex, uv).rgb;
   float l = dot(c, vec3(0.299, 0.587, 0.114));
-  float grain = noise(floor(uv * size / max(size.x, size.y) * 1100.0));
+  float grain = noise(uv * size / max(size.x, size.y) * 1500.0);
   float edge = smoothstep(0.35, 0.95, length(uv - 0.5) * 1.35);
   if (mode == 1) c = vec3((l - 0.5) * 1.12 + 0.5);
   else if (mode == 2) {
@@ -143,6 +147,25 @@ void main(){
     float n = clamp((l - 0.46) * 1.65 + 0.42, 0.0, 1.0);
     n = n * n * (3.0 - 2.0 * n);
     c = vec3(n) + grain * 0.11; c *= 1.0 - edge * 0.65;
+  } else if (mode == 5) { // Яркий: сочные цвета и контраст
+    c = mix(vec3(l), c, 1.42);
+    c = (c - 0.5) * 1.1 + 0.515;
+  } else if (mode == 6) { // Кино: бирюзовые тени, тёплые света
+    c = mix(vec3(l), c, 0.92);
+    c += mix(vec3(-0.06, 0.02, 0.07), vec3(0.08, 0.015, -0.07), smoothstep(0.15, 0.8, l));
+    c = (c - 0.5) * 1.12 + 0.49; c *= 1.0 - edge * 0.22;
+  } else if (mode == 7) { // Закат: розовые тени, золотые света
+    c = c * vec3(1.1, 0.96, 0.84);
+    c += mix(vec3(0.07, 0.0, 0.07), vec3(0.07, 0.03, -0.04), smoothstep(0.1, 0.8, l));
+  } else if (mode == 8) { // Выцветший: поднятые тени, мало цвета
+    c = mix(vec3(l), c, 0.62) * 0.76 + vec3(0.15, 0.145, 0.155);
+  } else if (mode == 9) { // Сепия
+    c = vec3(l) * vec3(1.08, 0.9, 0.68) + vec3(0.05, 0.03, 0.01);
+    c += grain * 0.05; c *= 1.0 - edge * 0.35;
+  } else if (mode == 10) { // Полароид: мягкий контраст, кремовые света, зеленоватые тени
+    c = mix(vec3(l), c, 0.84);
+    c = c * vec3(0.92, 0.88, 0.76) + mix(vec3(0.03, 0.075, 0.08), vec3(0.08, 0.07, 0.04), l);
+    c += grain * 0.035; c *= 1.0 - edge * 0.3;
   }
   gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
@@ -170,17 +193,23 @@ if (gl) {
   canvas.addEventListener('webglcontextrestored', setupGL);
 }
 
-function draw() {
-  const w = video.videoWidth, h = video.videoHeight;
-  if (!uniforms || !w || video.readyState < 2) return false;
+function render(source, w, h) {
   if (canvas.width !== w || canvas.height !== h) {
     canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); placeGrid();
   }
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source);
   gl.uniform1i(uniforms.mode, filter);
   gl.uniform1f(uniforms.seed, Math.random() * 6);
   gl.uniform2f(uniforms.size, w, h);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+// На экран выводим не больше PREVIEW точек по длинной стороне, снимок делаем в полном размере
+const PREVIEW = 1920, MAX_SIDE = gl ? Math.min(4032, gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)) : 0;
+const fit = (w, h, side) => { const k = Math.min(1, side / Math.max(w, h)); return [Math.round(w * k), Math.round(h * k)]; };
+function draw(side = PREVIEW) {
+  const w = video.videoWidth, h = video.videoHeight;
+  if (!uniforms || !w || video.readyState < 2) return false;
+  render(video, ...fit(w, h, side));
   return true;
 }
 function placeGrid() {
@@ -208,6 +237,34 @@ function showMessage(text, button) {
   $('msg').firstElementChild.textContent = text;
   $('allow').textContent = button;
 }
+// takePhoto (iOS 18.4+) снимает в полном качестве сам, видео нужно только для экрана.
+// Без него кадр берётся из видео, поэтому просим самое большое.
+const canTakePhoto = !!window.ImageCapture?.prototype.takePhoto;
+const streamSize = canTakePhoto ? { width: { ideal: 1920 }, height: { ideal: 1440 } } : { width: { ideal: 4032 }, height: { ideal: 3024 } };
+const withTimeout = (promise, ms) => Promise.race([promise, sleep(ms).then(() => { throw Error('timeout'); })]);
+
+// Снимок с матрицы, обрезанный под то, что видно на экране; null — если не вышло, тогда берём кадр видео
+async function takeStill() {
+  if (!canTakePhoto) return null;
+  let url;
+  try {
+    const camera = new ImageCapture(track());
+    const caps = await withTimeout(camera.getPhotoCapabilities(), 1500).catch(() => null);
+    const size = caps?.imageWidth?.max && caps?.imageHeight?.max ? { imageWidth: caps.imageWidth.max, imageHeight: caps.imageHeight.max } : undefined;
+    const blob = await withTimeout(camera.takePhoto(size), 5000);
+    const img = new Image();
+    img.src = url = URL.createObjectURL(blob);
+    await img.decode();
+    const w = img.naturalWidth, h = img.naturalHeight, vw = video.videoWidth, vh = video.videoHeight;
+    if (w * h <= vw * vh || (w > h) !== (vw > vh)) return null;
+    const cw = Math.min(w, h * vw / vh), ch = Math.min(h, w * vh / vw);
+    const still = document.createElement('canvas');
+    [still.width, still.height] = fit(cw, ch, MAX_SIDE);
+    still.getContext('2d').drawImage(img, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, still.width, still.height);
+    return still;
+  } catch { return null; }
+  finally { if (url) URL.revokeObjectURL(url); }
+}
 async function start() {
   if (!gl) return showMessage('Этот браузер не поддерживает WebGL, без него фильтры не работают.', 'Повторить');
   if (!navigator.mediaDevices?.getUserMedia) return showMessage('Камера недоступна. Откройте приложение в Safari по ссылке, которая начинается с https.', 'Повторить');
@@ -215,7 +272,7 @@ async function start() {
   const id = startId;
   let next;
   try {
-    next = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1440 } } });
+    next = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, ...streamSize } });
     if (id !== startId) return next.getTracks().forEach(t => t.stop());
     video.srcObject = next;
     await video.play();
@@ -265,11 +322,15 @@ async function shoot() {
     if (useTorch) await torch(true);
     if (useScreen) blink.className = 'white';
     if (useTorch || useScreen) await sleep(450); // даём экспозиции подстроиться
-    if (!draw()) throw Error('no frame');
-    const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.93));
+    blink.animate([{ opacity: .8 }, { opacity: 0 }], 160);
+    const still = await takeStill();
+    if (!uniforms) throw Error('no context');
+    if (still) render(still, still.width, still.height);
+    else if (!draw(MAX_SIDE)) throw Error('no frame');
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.95));
+    if (still) still.width = still.height = 0; // Safari сам долго не отдаёт память
     if (!blob) throw Error('no blob');
     blink.className = '';
-    blink.animate([{ opacity: .8 }, { opacity: 0 }], 160);
     await store(blob);
   } catch (e) {
     toast(e.name === 'QuotaExceededError' ? 'На телефоне не хватает места.' : 'Снимок не сохранился. Попробуйте ещё раз.');
@@ -282,14 +343,23 @@ async function shoot() {
 
 /* ---------- Хранилище: IndexedDB на самом телефоне ---------- */
 const dbReady = new Promise((ok, fail) => {
-  const r = indexedDB.open('camera', 1);
-  r.onupgradeneeded = () => r.result.createObjectStore('photos', { keyPath: 'id', autoIncrement: true });
-  r.onsuccess = () => ok(r.result);
+  // photos — дата и миниатюра, files — сами снимки, чтобы список открывался быстро
+  const r = indexedDB.open('camera', 2);
+  r.onupgradeneeded = e => {
+    if (e.oldVersion < 1) r.result.createObjectStore('photos', { keyPath: 'id', autoIncrement: true });
+    const files = r.result.createObjectStore('files');
+    if (e.oldVersion === 1) r.transaction.objectStore('photos').openCursor().onsuccess = ev => {
+      const c = ev.target.result; if (!c) return;
+      const { data, ...meta } = c.value;
+      files.put(data, meta.id); c.update(meta); c.continue();
+    };
+  };
+  r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); ok(r.result); };
   r.onerror = () => fail(r.error);
 });
 dbReady.catch(() => {});
 async function db(mode, action) {
-  const t = (await dbReady).transaction('photos', mode), r = action(t.objectStore('photos'));
+  const t = (await dbReady).transaction(['photos', 'files'], mode), r = action(t.objectStore('photos'), t.objectStore('files'));
   return new Promise((ok, fail) => { t.oncomplete = () => ok(r.result); t.onabort = t.onerror = () => fail(t.error); });
 }
 async function makeThumb(blob) {
@@ -302,10 +372,14 @@ async function makeThumb(blob) {
     return c.toDataURL('image/jpeg', 0.8);
   } finally { URL.revokeObjectURL(url); }
 }
-let photos = []; // только id, дата и миниатюра; полный снимок читаем при открытии
+let photos = [];
 async function store(blob) {
-  const item = { date: Date.now(), thumb: await makeThumb(blob), data: await blob.arrayBuffer() };
-  const id = await db('readwrite', s => s.add(item));
+  const item = { date: Date.now(), thumb: await makeThumb(blob) }, data = await blob.arrayBuffer();
+  const id = await db('readwrite', (s, files) => {
+    const r = s.add(item);
+    r.onsuccess = () => files.put(data, r.result);
+    return r;
+  });
   photos.unshift({ id, date: item.date, thumb: item.thumb });
   showLast();
   navigator.storage?.persist?.().catch(() => {});
@@ -340,9 +414,9 @@ function renderGallery() {
 }
 async function openPhoto(p) {
   try {
-    const row = await db('readonly', s => s.get(p.id));
+    const data = await db('readonly', (_, files) => files.get(p.id));
     const stamp = new Date(p.date - new Date(p.date).getTimezoneOffset() * 6e4).toISOString().slice(0, 19).replace(/[T:]/g, '-');
-    const file = new File([row.data], `photo-${stamp}.jpg`, { type: 'image/jpeg' });
+    const file = new File([data], `photo-${stamp}.jpg`, { type: 'image/jpeg' });
     current = { id: p.id, file, url: URL.createObjectURL(file) };
     $('photo').src = current.url;
     $('viewer').hidden = false;
@@ -367,7 +441,7 @@ $('del').onclick = async () => {
   if (!current || !confirm('Удалить снимок? Вернуть его не получится.')) return;
   const { id } = current;
   try {
-    await db('readwrite', s => s.delete(id));
+    await db('readwrite', (s, files) => { files.delete(id); return s.delete(id); });
     photos = photos.filter(p => p.id !== id);
     closeViewer(); renderGallery(); showLast();
   } catch { toast('Не удалось удалить снимок.'); }
@@ -402,6 +476,7 @@ $('filters').append(...FILTERS.map((name, i) => {
   };
   return b;
 }));
+$('filters').children[filter].scrollIntoView({ inline: 'center', block: 'nearest' });
 showOptions();
 loadPhotos().catch(() => toast('Хранилище недоступно: выйдите из режима частного доступа.'));
 
