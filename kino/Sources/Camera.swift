@@ -246,7 +246,8 @@ final class Camera: NSObject, ObservableObject {
                 if connection.isVideoRotationAngleSupported(0) { connection.videoRotationAngle = 0 }
                 if connection.isVideoMirroringSupported { connection.automaticallyAdjustsVideoMirroring = false; connection.isVideoMirrored = false }
                 if connection.isVideoStabilizationSupported {
-                    connection.preferredVideoStabilizationMode = !s.stabilize ? .off : format.isVideoStabilizationModeSupported(.cinematic) ? .cinematic : .auto
+                    // .cinematic затримує кадри майже на секунду, і звук розходиться з картинкою на початку кліпу
+                    connection.preferredVideoStabilizationMode = s.stabilize && format.isVideoStabilizationModeSupported(.standard) ? .standard : .off
                 }
             }
             session.commitConfiguration()
