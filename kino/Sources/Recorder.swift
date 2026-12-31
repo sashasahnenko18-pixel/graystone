@@ -48,6 +48,11 @@ final class Recorder {
                 AVVideoAverageBitRateKey: Int(format.bitrate), AVVideoExpectedSourceFrameRateKey: format.fps,
                 AVVideoProfileLevelKey: (format.tenBit ? kVTProfileLevel_HEVC_Main10_AutoLevel : kVTProfileLevel_HEVC_Main_AutoLevel) as String]
         }
+        #if targetEnvironment(simulator)
+        // У симуляторі немає кодерів ProRes і HEVC 10 біт
+        settings[AVVideoCodecKey] = AVVideoCodecType.h264
+        settings[AVVideoCompressionPropertiesKey] = nil
+        #endif
         guard writer.canApply(outputSettings: settings, forMediaType: .video) else { throw LUTError("Телефон не підтримує цей формат запису.") }
         video = AVAssetWriterInput(mediaType: .video, outputSettings: settings)
         video.expectsMediaDataInRealTime = true

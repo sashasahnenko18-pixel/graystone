@@ -42,40 +42,6 @@ final class PlivkaTests: XCTestCase {
         again.remove(item.id); XCTAssertTrue(LUTStore(folder: folder).items.isEmpty)
     }
 
-    /// Рівний кадр кольору rgb (уже закодований) у 10 бітах.
-    private func frame(_ rgb: RGB, format: OSType, hlg: Bool) -> CVPixelBuffer {
-        var out: CVPixelBuffer?
-        CVPixelBufferCreate(nil, 1920, 1080, format, [kCVPixelBufferIOSurfacePropertiesKey: [:] as CFDictionary, kCVPixelBufferMetalCompatibilityKey: true] as CFDictionary, &out)
-        let b = out!
-        CVBufferSetAttachment(b, kCVImageBufferYCbCrMatrixKey, hlg ? kCVImageBufferYCbCrMatrix_ITU_R_2020 : kCVImageBufferYCbCrMatrix_ITU_R_709_2, .shouldPropagate)
-        CVBufferSetAttachment(b, kCVImageBufferColorPrimariesKey, hlg ? kCVImageBufferColorPrimaries_ITU_R_2020 : kCVImageBufferColorPrimaries_ITU_R_709_2, .shouldPropagate)
-        CVBufferSetAttachment(b, kCVImageBufferTransferFunctionKey, hlg ? kCVImageBufferTransferFunction_ITU_R_2100_HLG : kCVImageBufferTransferFunction_ITU_R_709_2, .shouldPropagate)
-        let (kr, kb): (Float, Float) = hlg ? (0.2627, 0.0593) : (0.2126, 0.0722)
-        let y = kr * rgb.x + (1 - kr - kb) * rgb.y + kb * rgb.z
-        let values = [64 + 876 * y, 512 + 896 * (rgb.z - y) / (2 * (1 - kb)), 512 + 896 * (rgb.x - y) / (2 * (1 - kr))].map { UInt16($0.rounded()) << 6 }
-        CVPixelBufferLockBaseAddress(b, [])
-        for plane in 0..<2 {
-            let base = CVPixelBufferGetBaseAddressOfPlane(b, plane)!, stride = CVPixelBufferGetBytesPerRowOfPlane(b, plane), w = CVPixelBufferGetWidthOfPlane(b, plane)
-            for row in 0..<CVPixelBufferGetHeightOfPlane(b, plane) {
-                let p = (base + row * stride).assumingMemoryBound(to: UInt16.self)
-                for x in 0..<w { if plane == 0 { p[x] = values[0] } else { p[2 * x] = values[1]; p[2 * x + 1] = values[2] } }
-            }
-        }
-        CVPixelBufferUnlockBaseAddress(b, [])
-        return b
-    }
-
-    private func center(_ b: CVPixelBuffer) -> RGB {
-        CVPixelBufferLockBaseAddress(b, .readOnly); defer { CVPixelBufferUnlockBaseAddress(b, .readOnly) }
-        func at(_ plane: Int, _ i: Int) -> Float {
-            let row = CVPixelBufferGetHeightOfPlane(b, plane) / 2
-            return Float((CVPixelBufferGetBaseAddressOfPlane(b, plane)! + row * CVPixelBufferGetBytesPerRowOfPlane(b, plane)).assumingMemoryBound(to: UInt16.self)[i] >> 6)
-        }
-        let y = (at(0, 960) - 64) / 876, cb = (at(1, 960) - 512) / 896, cr = (at(1, 961) - 512) / 896
-        let r = y + 1.5748 * cr, bl = y + 1.8556 * cb
-        return RGB(r, (y - 0.2126 * r - 0.0722 * bl) / 0.7152, bl)
-    }
-
     private let p422 = kCVPixelFormatType_422YpCbCr10BiPlanarVideoRange, p420 = kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange
 
     /// Кадр після обробки має точно збігатися з розрахунком — для обох форматів і кодувань.
@@ -87,34 +53,12 @@ final class PlivkaTests: XCTestCase {
                 let processor = Processor()
                 let data = CubeBuilder.build(source: source, grade: grade, lut: nil)
                 processor.setCubes(record: data, preview: data)
-                let out = try XCTUnwrap(processor.bake(frame(color, format: input, hlg: hlg), chroma422: chroma))
+                let out = try XCTUnwrap(processor.bake(testFrame(color, format: input, hlg: hlg), chroma422: chroma))
                 XCTAssertEqual(CVPixelBufferGetPixelFormatType(out), chroma ? p422 : p420)
-                let want = CubeBuilder.convert(color, source: source, grade: grade, lut: nil), got = center(out)
+                let want = CubeBuilder.convert(color, source: source, grade: grade, lut: nil), got = frameCenter(out)
                 print("BAKE hlg=\(hlg) 422=\(chroma) want=\(want) got=\(got)")
                 same(got, want, 0.02)
             }
-        }
-    }
-
-    func testRecordsAllFormats() async throws {
-        for (codec, hlg, type) in [(Codec.proRes, true, p422), (.proRes, false, p422), (.hevc, true, p420), (.hevc, false, p420)] {
-            let url = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString + ".mov")
-            let r = try Recorder(url: url, format: ClipFormat(width: 1920, height: 1080, fps: 30, codec: codec, hlg: hlg, tenBit: true, rotation: 90, audioChannels: 1))
-            let picture = frame(RGB(0.5, 0.4, 0.3), format: type, hlg: hlg)
-            for i in 0..<20 { r.append(picture, at: CMTime(value: CMTimeValue(i), timescale: 30)); try await Task.sleep(for: .milliseconds(30)) }
-            let error: Error? = await withCheckedContinuation { c in r.finish { c.resume(returning: $0) } }
-            XCTAssertNil(error, "\(codec)")
-            let asset = AVURLAsset(url: url)
-            let tracks = try await asset.loadTracks(withMediaType: .video)
-            let track = try XCTUnwrap(tracks.first)
-            let (descriptions, transform) = try await track.load(.formatDescriptions, .preferredTransform)
-            let d = try XCTUnwrap(descriptions.first)
-            XCTAssertEqual(CMFormatDescriptionGetMediaSubType(d), codec == .proRes ? kCMVideoCodecType_AppleProRes422HQ : kCMVideoCodecType_HEVC)
-            let transfer = CMFormatDescriptionGetExtension(d, extensionKey: kCMFormatDescriptionExtension_TransferFunction) as? String
-            XCTAssertEqual(transfer, (hlg ? kCMFormatDescriptionTransferFunction_ITU_R_2100_HLG : kCMFormatDescriptionTransferFunction_ITU_R_709_2) as String)
-            XCTAssertEqual(transform.b, 1, accuracy: 0.001)
-            print("REC \(codec) hlg=\(hlg) frames=\(20 - r.dropped) bytes=\((try? Data(contentsOf: url).count) ?? 0)")
-            try? FileManager.default.removeItem(at: url)
         }
     }
 

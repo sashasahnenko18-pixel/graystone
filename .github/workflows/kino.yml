@@ -27,9 +27,22 @@ jobs:
           xcodebuild test -project Plivka.xcodeproj -scheme Plivka -destination "id=$SIM" -derivedDataPath build CODE_SIGNING_ALLOWED=NO > test.log 2>&1 || FAILED=1
           grep -E "error:|warning: .*Sources|BAKE|REC |CUBE|Test Case.*(passed|failed)|TEST (SUCC|FAIL)|BUILD" test.log | sort -u | tail -80 || true
           [ -z "$FAILED" ]
-      - uses: actions/upload-artifact@v4
+      - name: Screenshots in the log
         if: always()
-        with: { name: shots, path: /tmp/plivka-shots, if-no-files-found: ignore }
+        run: |
+          for f in /tmp/plivka-shots/*.png; do
+            sips -Z 1000 -s format jpeg -s formatOptions 60 "$f" --out "$f.jpg" > /dev/null
+            echo "SHOT $(basename "$f") $(base64 -i "$f.jpg" | tr -d '\n')"
+          done
+  codecs:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record and read back every format
+        run: |
+          swiftc -O -o check Sources/Color.swift Sources/Processor.swift Sources/Recorder.swift Tests/Frames.swift MacCheck/main.swift
+          ./check
   ipa:
     runs-on: macos-latest
     timeout-minutes: 30
@@ -45,7 +58,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: ipa, path: kino/Plivka.ipa }
   release:
-    needs: [test, ipa]
+    needs: [test, codecs, ipa]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
