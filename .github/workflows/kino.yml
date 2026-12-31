@@ -1,0 +1,58 @@
+name: Плівка для iPhone
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["kino/**", ".github/workflows/kino.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: kino-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: kino
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version; which xcodegen || brew install xcodegen; xcodegen
+      - name: Tests in the simulator
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/plivka-shots
+          SIM=$(xcrun simctl list devices available | grep -E 'iPhone .*Pro Max' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcodebuild test -project Plivka.xcodeproj -scheme Plivka -destination "id=$SIM" -derivedDataPath build CODE_SIGNING_ALLOWED=NO > test.log 2>&1 || FAILED=1
+          grep -E "error:|warning: .*Sources|BAKE|REC |CUBE|Test Case.*(passed|failed)|TEST (SUCC|FAIL)|BUILD" test.log | sort -u | tail -80 || true
+          [ -z "$FAILED" ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: /tmp/plivka-shots, if-no-files-found: ignore }
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: which xcodegen || brew install xcodegen; xcodegen
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build -project Plivka.xcodeproj -scheme Plivka -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} > build.log 2>&1 || { grep -E "error:" build.log | sort -u; exit 1; }
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/Plivka.app Payload/
+          zip -qry Plivka.ipa Payload && ls -la Plivka.ipa
+      - uses: actions/upload-artifact@v4
+        with: { name: ipa, path: kino/Plivka.ipa }
+  release:
+    needs: [test, ipa]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: ipa }
+      - name: Publish
+        working-directory: .
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          gh release view kino || gh release create kino --prerelease --latest=false --target "$GITHUB_SHA" --title "Плівка для iPhone" --notes "Непідписаний файл для встановлення через Sideloadly або AltStore."
+          gh release upload kino Plivka.ipa --clobber
